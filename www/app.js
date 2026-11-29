@@ -118,7 +118,7 @@
   }
   var state = load();
   // Extension points used by life.js (workouts, Ramadan, savings, widget...).
-  var HOOKS = { overlay: [], today: [], health: [], reportTiles: [], reportMissed: [], notifs: [], tap: [], resume: [], saved: [], settings: [], timeline: [], todayTop: [], filter: [], dashTiles: [], dashCards: [], dashSteps: [], dayAlias: [], dashTop: [], healthActivity: [], healthBody: [], focusTop: [], quick: [], nowExtra: [], reportExtra: [], todayTip: [], profileTop: [], life: [], weeklyExtra: [] };
+  var HOOKS = { overlay: [], today: [], health: [], reportTiles: [], reportMissed: [], notifs: [], tap: [], resume: [], saved: [], settings: [], timeline: [], todayTop: [], filter: [], dashTiles: [], dashCards: [], dashSteps: [], dayAlias: [], dashTop: [], healthActivity: [], healthBody: [], focusTop: [], quick: [], nowExtra: [], reportExtra: [], todayTip: [], profileTop: [], life: [], weeklyExtra: [], reportEnd: [] };
   // Health tab parts: Physical uses healthActivity/healthBody; Mental and Spiritual have their own.
   HOOKS.healthMental = []; HOOKS.healthSpiritual = [];
   // dayList: a whole day's plan from an extension (shift rotations); planTop: a note above the Plan editor.
@@ -1142,7 +1142,7 @@
         return '<button type="button" class="chip' + (f[0] === 'bad' ? ' bad' : '') + (on ? ' on' : '') + '" data-act="r-day" data-v="' + f[0] + '" aria-pressed="' + on + '">' + f[1] + '</button>';
       }).join('') + '</div>' +
       '<label class="field"><span>Day note</span><textarea data-field="note" data-date="' + k + '" placeholder="What went well, what got in the way.">' + esc(rec.note || '') + '</textarea></label></div></section>' +
-      tomorrow;
+      runHooks('reportEnd', k, rec, isToday) + tomorrow;
   }
   function reportVerdict(pct) {
     if (pct >= 90) return 'An excellent day. You did almost everything you planned.';

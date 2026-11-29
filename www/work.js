@@ -361,6 +361,9 @@
   L.paintWork = paintWork;          // shift rotations paint day and night shifts the same way
   L.TABS.work = ['Work', renderWork];
   // Someday list "Move to": a plain task in General.
+  // Top 3 (top3.js): open tasks to pick from, and ticking a picked task ticks it here too.
+  L.workTasks = function () { return W().tasks; };
+  L.tickWorkTask = function (id, done) { W().tasks.forEach(function (x) { if (x.id === id) { x.done = !!done; x.doneAt = done ? todayKey() : null; } }); L.save(); };
   L.addWorkTask = function (title) { W().tasks.push({ id: uid('t'), title: title, project: '', due: null, done: false, doneAt: null, created: todayKey() }); L.save(); };
 
   // Inside the Now card: a line for the next meeting, when calendar access is on.

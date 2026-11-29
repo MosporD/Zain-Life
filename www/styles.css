@@ -924,3 +924,11 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
 .sd-q { display: flex; gap: 8px; }
 .sd-q input { flex: 1; min-width: 0; }
 .sd-targets { display: grid; gap: 8px; margin-top: 12px; }
+
+/* Top 3 + shutdown checklist (top3.js) */
+.t3-list .t3-n { font-weight: 800; opacity: .45; min-width: 1.2em; text-align: center; }
+.t3-done { text-decoration: line-through; opacity: .6; }
+.t3-sug { display: grid; gap: 8px; }
+.t3-s { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: start; width: 100%;
+  border: 1px dashed var(--line); background: var(--surface); color: var(--fg); border-radius: 14px; padding: 10px 14px; font: inherit; cursor: pointer; }
+.t3-s span { font-size: .78rem; opacity: .7; }

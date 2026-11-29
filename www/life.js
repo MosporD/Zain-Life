@@ -559,6 +559,7 @@
     return out;
   }
   H.overlay.push(function (d) { return ramadanDay(d) ? ramadanBlocks(d) : []; });
+  L.ramadanDay = ramadanDay; L.ptimes = ptimes;     // used by ramadan.js
   // While fasting, daytime meal blocks are hidden from the plan and their reminders.
   H.filter.push(function (d, list) {
     if (!ramadanDay(d)) return list;
@@ -585,7 +586,8 @@
     return '<div class="card"><b>Ramadan mode</b><p class="small" style="margin-top:4px">' + status + '</p>' +
       '<label class="setrow"><span class="st">First day</span><input type="date" id="ram-start" value="' + esc(R.start) + '" style="width:160px"></label>' +
       '<label class="setrow"><span class="st">Days</span><select id="ram-len" style="width:90px"><option' + (+R.len === 29 ? ' selected' : '') + '>29</option><option' + (+R.len !== 29 ? ' selected' : '') + '>30</option></select></label>' +
-      '<label class="setrow"><span class="st">Use Ramadan mode</span><span class="switch"><input type="checkbox" id="ram-on"' + (R.off ? '' : ' checked') + '><span></span></span></label>' + '</div>';
+      '<label class="setrow"><span class="st">Use Ramadan mode</span><span class="switch"><input type="checkbox" id="ram-on"' + (R.off ? '' : ' checked') + '><span></span></span></label>' +
+      (L.ramadanExtra && !R.off ? L.ramadanExtra() : '') + '</div>';
   }
 
   /* =====================================================================

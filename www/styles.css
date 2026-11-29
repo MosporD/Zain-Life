@@ -900,3 +900,4 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
 .sh-pm { width: 34px; height: 34px; border-radius: 10px; border: 1px dashed var(--line); background: none; color: var(--fg); font-weight: 800; }
 .sh-presets .chip { text-align: start; }
 .sh-plan-note { margin-top: 8px; }
+.ram-hrs { margin-top: 4px; }

@@ -85,6 +85,7 @@
       var x = n.extra || {}, at = n.schedule && n.schedule.at ? new Date(n.schedule.at).getTime() : null;
       if (at == null || x.type === 'report') return true;
       if (o.fajrWake && x.id === 'p-fajr') return true;
+      if (x.type === 'ramadan') return true;          // suhoor and iftar must never be silenced
       return !win.some(function (w) { return at >= w[0] && at < w[1]; });
     });
   }

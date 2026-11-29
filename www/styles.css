@@ -844,3 +844,38 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
 .ms-logo i:nth-child(1) { background: #f25022; } .ms-logo i:nth-child(2) { background: #7fba00; }
 .ms-logo i:nth-child(3) { background: #00a4ef; } .ms-logo i:nth-child(4) { background: #ffb900; }
 .ms-btn { display: inline-flex; align-items: center; gap: 10px; }
+
+/* ---------------- Weekly review (weekly.js) ---------------- */
+.wr-hero .ring-side { display: grid; gap: 2px; }
+.wr-count { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.wr-delta { font-weight: 800; font-variant-numeric: tabular-nums; }
+.wr-delta.up { color: var(--c-health); }
+.wr-delta.down { color: var(--warn); }
+.wr-verdict { margin: 12px 0 0; font-weight: 700; }
+.wr-area { margin-top: 12px; }
+.wr-area-h { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+.wr-area-n { margin-inline-start: auto; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; unicode-bidi: plaintext; }
+[dir=rtl] .wr-area-n { unicode-bidi: isolate; direction: rtl; }
+.wr-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.wr-wins { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: .92rem; }
+.wr-wins li { display: flex; gap: 10px; align-items: flex-start; }
+.wr-tick { width: 22px; height: 22px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; font-size: .75rem; font-weight: 800;
+  background: color-mix(in srgb, var(--c-health) 22%, transparent); color: var(--c-health); }
+.wr-trend { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.wr-tw { display: grid; gap: 4px; justify-items: center; font-size: .7rem; color: var(--muted); font-weight: 700; }
+.wr-tw .wr-bar { height: 72px; }
+.wr-tw:not(.on) .wr-bar span { opacity: .45; }
+.wr-tv { font-variant-numeric: tabular-nums; min-height: 1em; }
+.wr-tl { font-variant-numeric: tabular-nums; }
+.wr-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wr-goals:empty { display: none; }
+.wr-goals li { display: flex; align-items: center; gap: 10px; }
+.wr-goals li .done { text-decoration: line-through; color: var(--muted); }
+.wr-goals li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.wr-gtick { width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto; border: 2px solid var(--line); background: var(--surface); color: var(--accent-ink); font-weight: 800; }
+.wr-gtick.on { background: var(--c-health); border-color: var(--c-health); color: #fff; }
+.wr-gdel { background: none; border: 0; color: var(--muted); font-size: 1.3rem; width: 32px; height: 32px; }
+.wr-gadd { display: flex; gap: 8px; margin-top: 10px; }
+.wr-gadd input { flex: 1; min-width: 0; }
+.wr-dash { margin-top: 14px; text-align: start; }
+.wr-dash .wr-goals { margin-top: 8px; }

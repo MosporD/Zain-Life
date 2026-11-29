@@ -983,3 +983,30 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
 .pp-bday { display: grid; grid-template-columns: 5em 1fr 1fr; gap: 8px; }
 .pp-bday select, .pp-bday input { min-width: 0; }
 .pp-notes .ln span { font-size: .78rem; opacity: .7; }
+
+/* Password vault (vault.js, MyLifePlanner only) */
+.vt-hero { text-align: center; }
+.vt-hero .field { text-align: start; }
+.vt-lock { display: inline-grid; place-items: center; width: 68px; height: 68px; border-radius: 22px; background: var(--grad); color: var(--accent-ink); box-shadow: var(--ring); }
+.vt-facts { margin: 6px 0 0; padding-inline-start: 18px; }
+.vt-facts li { margin: 6px 0; font-size: .88rem; }
+.vt-bar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.vt-bar input { min-width: 0; }
+.vt-bar .btn.ghost { padding-inline: 12px; display: inline-grid; place-items: center; }
+.vt-list li { gap: 10px; }
+.vt-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
+.vt-item .ln { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.vt-item .ln > * { max-width: 100%; }
+.vt-item .ln b, .vt-item .ln span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt-item .ln span { font-size: .8rem; opacity: .7; }
+.vt-av { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; background: var(--surface); border: 1px solid var(--line); }
+.vt-cp { padding: 7px 12px; font-size: .82rem; }
+.vt-f { margin-top: 12px; }
+.vt-fv { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.vt-fv > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vt-fv .btn { padding: 7px 12px; font-size: .82rem; }
+.vt-mono { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; direction: ltr; unicode-bidi: isolate; }
+.vt-pwrow { display: flex; gap: 8px; }
+.vt-pwrow input { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, Consolas, monospace; direction: ltr; }
+.vt-s-weak { color: var(--warn); font-weight: 700; } .vt-s-fair { color: #c08a12; font-weight: 700; } .vt-s-strong { color: #22a06b; font-weight: 700; }
+.warn-t { color: var(--warn); font-weight: 700; }

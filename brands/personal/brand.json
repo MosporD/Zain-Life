@@ -16,7 +16,8 @@
     "props": "keystore-personal.properties"
   },
   "features": {
-    "challenge": false
+    "challenge": false,
+    "vault": true
   },
   "drop": [
     "challenge.js"

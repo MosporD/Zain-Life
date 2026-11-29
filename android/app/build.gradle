@@ -83,6 +83,8 @@ dependencies {
     implementation project(':capacitor-android')
     // Nutrition label scanning: on-device text recognition, model bundled in the APK (works offline).
     implementation "com.google.mlkit:text-recognition:16.0.1"
+    // Password vault: fingerprint/face unlock bound to an Android Keystore key (BiometricPrompt + CryptoObject).
+    implementation "androidx.biometric:biometric:1.1.0"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

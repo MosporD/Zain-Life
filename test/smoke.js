@@ -21,8 +21,10 @@ const state = { profile, templates: P.buildTemplates(profile, 30).templates, set
   const b = await chromium.launch(); const errs = [];
   // The third pass turns on a shift rotation (shifts.js), so rotation days are drawn everywhere.
   const SHIFTS = { on: true, pattern: 'DDNNOOOO', anchor: '2026-11-25', hours: { D: { s: 420, e: 1140 }, N: { s: 1140, e: 1860 } } };
-  for (const run of ['en', 'ar', 'en+shifts']) {
-    const lang = run.slice(0, 2), extra = run.includes('shifts') ? { shifts: SHIFTS, profile: Object.assign({}, profile, { shiftWorker: true }) } : {};
+  // The fourth starts Ramadan 20 days ago with shorter work hours (ramadan.js), so fasting days are drawn too.
+  const d0 = new Date(Date.now() - 20 * 86400000), RAM = { start: d0.toISOString().slice(0, 10), len: 30, off: false, userSet: true, work: { s: 600, e: 900 } };
+  for (const run of ['en', 'ar', 'en+shifts', 'ar+ramadan']) {
+    const lang = run.slice(0, 2), extra = run.includes('shifts') ? { shifts: SHIFTS, profile: Object.assign({}, profile, { shiftWorker: true }) } : run.includes('ramadan') ? { life: { ramadan: RAM } } : {};
     const pg = await b.newPage();
     pg.on('pageerror', e => errs.push(lang + ' pageerror: ' + e.message));
     pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(lang + ' console.' + m.type() + ': ' + m.text()); });

@@ -900,3 +900,9 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
 .sh-pm { width: 34px; height: 34px; border-radius: 10px; border: 1px dashed var(--line); background: none; color: var(--fg); font-weight: 800; }
 .sh-presets .chip { text-align: start; }
 .sh-plan-note { margin-top: 8px; }
+.ram-hrs { margin-top: 4px; }
+
+/* A scrolling row of chips clips anything outside its box, which cut the selected chip's outline
+   (2px ring + soft shadow) on the first chip and on top. Give the row room and pull it back. */
+.chips:not(.wrap) { padding: 5px 6px 8px; margin-left: -6px; margin-right: -6px; scroll-padding-inline: 6px; }
+.setgroups.chips { padding-top: 5px; }

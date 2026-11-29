@@ -76,4 +76,10 @@ assert(offOnlyPrayers.length && offOnlyPrayers.every(n => n.channelId === 'praye
   assert(!q.some(n => n.extra.id === 'p-dhuhr' || n.extra.id === 'n3'), 'dhuhr and the 9 am task are muted');
   assert(q.some(n => n.extra.id === 'n4') && q.some(n => n.extra.id === 'n1'), 'waking-hours reminders kept');
 }
+// Ramadan: suhoor goes off inside the sleep block and must never be muted.
+{
+  const suhoor = { id: 6100, title: 'Suhoor', extra: { type: 'ramadan' }, schedule: { at: new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1, 4, 10) } };
+  const q = R.quietDuringSleep([suhoor], { start, blocksFor: () => blocks, fajrWake: false });
+  assert(q.length === 1, 'suhoor kept during sleep');
+}
 console.log('ALL REMINDER TESTS PASSED');

@@ -11,7 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LifeNativePlugin.class);
         registerPlugin(LabelScanPlugin.class);  // nutrition label scanning
         registerPlugin(MsAuthPlugin.class);
-        registerPlugin(VaultPlugin.class);      // password vault (MyLifePlanner; unused in the Zain Life build)
+        registerPlugin(VaultPlugin.class);      // password vault (only the personal brand ships vault.js)
         super.onCreate(savedInstanceState);
         // Back button: the app closes the menu or sheet, or returns to the Dashboard; only on the Dashboard does it leave.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {

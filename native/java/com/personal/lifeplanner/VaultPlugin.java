@@ -34,7 +34,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 /**
- * Password vault helpers (MyLifePlanner only; the Zain Life build ships no vault.js, so nothing calls this):
+ * Password vault helpers (only the personal brand ships vault.js; elsewhere nothing calls this):
  *   load / store / remove  the vault file, already encrypted by vault.js, kept in noBackupFilesDir so
  *                          Android never copies it to a cloud backup.
  *   bio*                   fingerprint/face unlock: an AES-256-GCM key in the Android Keystore that can only

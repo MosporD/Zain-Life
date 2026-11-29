@@ -1,7 +1,7 @@
 /* Zain Life — extra features plugged into app.js through window.LP hooks:
    water, mood, focus timer, moving missed tasks, workout logger, waist + progress photos,
    steps & sleep (Health Connect), Ramadan mode, Quran progress, prayer streaks, Qibla, athkar,
-   savings goals, people, the weekly review reminder and the home-screen widget (backup files: backup.js). */
+   savings goals, the weekly review reminder and the home-screen widget (backup files: backup.js). */
 (function () {
   'use strict';
   var L = window.LP;
@@ -80,14 +80,6 @@
   H.dashTiles.push(function (k, rec) {
     var n = waterMl(rec), g = waterGoal();
     return L.dashTile('Water', num1(n / 1000) + ' L', n >= g ? 'goal reached' : 'of ' + num1(g / 1000) + ' L', 'today');
-  });
-  H.dashCards.push(function () {
-    var due = overduePeople().slice(0, 3);
-    if (!due.length) return '';
-    return sec('Stay in touch', '<div class="card"><ul class="loglist">' + due.map(function (p) {
-      return '<li><span class="ln"><b>' + esc(p.name) + '</b><span class="muted small">' + (p.last ? daysAgo(p.last) + ' days since you talked' : 'Not logged yet') + '</span></span>' +
-        '<button class="btn ghost" data-act="p-talk" data-id="' + p.id + '">Talked today</button></li>';
-    }).join('') + '</ul></div>');
   });
   function addWater(ml) {
     var r = L.dayRec(todayKey()), before = waterMl(r);
@@ -710,37 +702,6 @@
   A['sv-up'] = function (el) { var i = +el.getAttribute('data-i'), G = F().savings.goals, x = G.splice(i, 1)[0]; G.splice(i - 1, 0, x); L.save(); L.render(); };
   A['sv-del'] = function (el) { if (!L.armed(el, 'Sure?')) return; F().savings.goals.splice(+el.getAttribute('data-i'), 1); L.save(); L.render(); };
 
-  /* =====================================================================
-     PEOPLE
-     ===================================================================== */
-  function overduePeople() {
-    return F().people.filter(function (p) { return !p.last || daysAgo(p.last) >= p.every; })
-      .sort(function (a, b) { return (b.last ? daysAgo(b.last) - b.every : 999) - (a.last ? daysAgo(a.last) - a.every : 999); });
-  }
-  function peopleSection() {
-    var P = F().people.slice().sort(function (a, b) { return (a.last ? a.every - daysAgo(a.last) : -999) - (b.last ? b.every - daysAgo(b.last) : -999); });
-    var rows = P.map(function (p) {
-      var ago = p.last ? daysAgo(p.last) : null, due = ago == null || ago >= p.every;
-      return '<li><span class="ln"><b>' + esc(p.name) + '</b><span class="muted small">' + (ago == null ? 'Not logged yet' : ago === 0 ? 'Talked today' : ago + ' days ago') + ' · every ' + p.every + ' days</span></span>' +
-        '<span class="lk">' + (ago === 0 ? '' : '<button class="btn ' + (due ? '' : 'ghost') + '" data-act="p-talk" data-id="' + p.id + '">Talked</button>') +
-        '<button class="x" data-act="p-del" data-id="' + p.id + '" aria-label="Remove ' + esc(p.name) + '">×</button></span></li>';
-    }).join('');
-    return sec('People', '<div class="card">' + (rows ? '<ul class="loglist">' + rows + '</ul>' : '<p class="muted small">The people you don’t want to drift from: family, old friends. You’ll get a nudge on Today when it’s been a while.</p>') +
-      '<div class="row-btns"><button class="btn ghost" data-act="p-new">Add a person</button></div></div>');
-  }
-  A['p-new'] = function () {
-    L.openSheet('<h3>Add a person</h3><label class="field"><span>Name</span><input id="p-name"></label><p class="flabel" style="margin-top:14px">Check in every</p><div class="choice">' +
-      [7, 14, 30].map(function (n) { return '<button type="button" class="chip" data-act="p-create" data-v="' + n + '">' + n + ' days</button>'; }).join('') + '</div>');
-  };
-  A['p-create'] = function (el) {
-    var n = document.getElementById('p-name').value.trim();
-    if (!n) { toast('Enter a name'); return; }
-    F().people.push({ id: L.uid(), name: n, every: +el.getAttribute('data-v'), last: null });
-    L.save(); L.closeSheet(); L.render();
-  };
-  A['p-talk'] = function (el) { var p = F().people.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0]; if (p) { p.last = todayKey(); L.save(); L.render(); toast('Logged: ' + p.name); } };
-  A['p-del'] = function (el) { if (!L.armed(el, 'Sure?')) return; var id = el.getAttribute('data-id'); F().people = F().people.filter(function (x) { return x.id !== id; }); L.save(); L.render(); };
-
   // The weekly review has its own page now (weekly.js).
   function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
 
@@ -866,7 +827,7 @@
   function renderLife() {
     syncHealth(false);
     return sec('Weekly review', '<button class="card dcard" data-tab="weekly"><b>Open weekly review</b><p class="muted small" style="margin-top:4px">See what worked, then set next week’s focus.</p></button>') +
-      L.runHooks('life') + holidaysSection() + peopleSection();
+      L.runHooks('life') + holidaysSection();   // Someday (someday.js) and People (people.js) come through the life hook
   }
   // Faith and Ramadan live in the Spiritual health tab.
   H.healthSpiritual.push(function () { return L.isMuslim() ? faithSection() + sec('Ramadan', ramadanCard()) : ''; });

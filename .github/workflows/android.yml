@@ -1,6 +1,10 @@
-# Builds test APKs of both apps (Zain Life and MyLifePlanner) on GitHub's servers.
-# Download them from the "test-build" pre-release on GitHub (or the run's "Artifacts" box). These are debug builds signed with a key made for
-# that run, so they do not install over an APK built on the PC (uninstall that one first).
+# Builds APKs of both apps (Zain Life and MyLifePlanner) on GitHub's servers.
+# Download them from the "test-build" pre-release on GitHub (or the run's "Artifacts" box).
+# When a brand's release key is in the repo secrets, its APK is a release build signed with that key, so it
+# installs as a normal update over the PC-built release app and over earlier CI builds. Secrets per brand
+# (<ID> = ZAIN or PERSONAL): <ID>_KEYSTORE_B64 (base64 of the .jks) and <ID>_KEYSTORE_PASSWORD
+# (the store and key share one password, as build-apk.ps1 creates them). Without them (e.g. a fork PR)
+# the brand falls back to a debug build signed with a throwaway key.
 name: Android test APKs
 on:
   push:
@@ -23,6 +27,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Build both brands
+        env:
+          ZAIN_KEYSTORE_B64: ${{ secrets.ZAIN_KEYSTORE_B64 }}
+          ZAIN_KEYSTORE_PASSWORD: ${{ secrets.ZAIN_KEYSTORE_PASSWORD }}
+          PERSONAL_KEYSTORE_B64: ${{ secrets.PERSONAL_KEYSTORE_B64 }}
+          PERSONAL_KEYSTORE_PASSWORD: ${{ secrets.PERSONAL_KEYSTORE_PASSWORD }}
         run: |
           set -e
           mkdir -p out
@@ -32,10 +41,27 @@ jobs:
             cp -r native/java/* android/app/src/main/java/
             node tools/brand.js android "$brand"
             cap="$(echo "${brand:0:1}" | tr a-z A-Z)${brand:1}"
-            (cd android && chmod +x gradlew && ./gradlew "assemble${cap}Debug" --no-daemon --stacktrace)
+            id=$(echo "$brand" | tr a-z A-Z)
+            b64var="${id}_KEYSTORE_B64"; pwvar="${id}_KEYSTORE_PASSWORD"
+            if [ -n "${!b64var}" ] && [ -n "${!pwvar}" ]; then
+              type=release
+              jks="$RUNNER_TEMP/$brand-release.jks"
+              echo "${!b64var}" | base64 -d > "$jks"
+              props=$(node -p "require('./brands/$brand/brand.json').key.props")
+              alias=$(node -p "require('./brands/$brand/brand.json').key.alias")
+              printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+                "$jks" "${!pwvar}" "$alias" "${!pwvar}" > "android/$props"
+            else
+              type=debug
+              echo "::warning::No release key secrets for $brand; building a debug APK with a throwaway key."
+            fi
+            Type="$(echo "${type:0:1}" | tr a-z A-Z)${type:1}"
+            (cd android && chmod +x gradlew && ./gradlew "assemble${cap}${Type}" --no-daemon --stacktrace)
             apk=$(node -p "require('./brands/$brand/brand.json').apk")
-            cp "android/app/build/outputs/apk/$brand/debug/app-$brand-debug.apk" "out/$apk"
+            cp "android/app/build/outputs/apk/$brand/$type/app-$brand-$type.apk" "out/$apk"
+            echo "$apk: $type build" >> out/build-types.txt
           done
+          rm -f android/keystore*.properties "$RUNNER_TEMP"/*.jks
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
@@ -50,4 +76,4 @@ jobs:
           gh release delete test-build --yes --cleanup-tag 2>/dev/null || true
           gh release create test-build out/*.apk --prerelease --target "$GITHUB_SHA" \
             --title "Test build ($(node -p "require('./package.json').version"), ${GITHUB_SHA::7})" \
-            --notes "Debug test APKs built by GitHub Actions from ${GITHUB_SHA}. Signed with a throwaway key: uninstall a PC-built Zain Life first."
+            --notes "APKs built by GitHub Actions from ${GITHUB_SHA}. $(tr '\n' ' ' < out/build-types.txt)(release = signed with the app's own key, installs as an update)."

@@ -121,6 +121,8 @@
   var HOOKS = { overlay: [], today: [], health: [], reportTiles: [], reportMissed: [], notifs: [], tap: [], resume: [], saved: [], settings: [], timeline: [], todayTop: [], filter: [], dashTiles: [], dashCards: [], dashSteps: [], dayAlias: [], dashTop: [], healthActivity: [], healthBody: [], focusTop: [], quick: [], nowExtra: [], reportExtra: [], todayTip: [], profileTop: [] };
   // Health tab parts: Physical uses healthActivity/healthBody; Mental and Spiritual have their own.
   HOOKS.healthMental = []; HOOKS.healthSpiritual = [];
+  // dayList: a whole day's plan from an extension (shift rotations); planTop: a note above the Plan editor.
+  HOOKS.dayList = []; HOOKS.planTop = [];
   function runHooks(name) { var a = [].slice.call(arguments, 1), out = ''; HOOKS[name].forEach(function (f) { try { var r = f.apply(null, a); if (typeof r === 'string') out += r; } catch (e) { console.warn(name, e); } }); return out; }
   var saveFailed = false;
   function save() {
@@ -130,6 +132,13 @@
 
   function displayList(k) {
     if (state.overrides[k]) return state.overrides[k];
+    return baseList(k);
+  }
+  // The plan a date follows when it has no one-off edits: a shift-rotation day, or its weekday's template.
+  function baseList(k) {
+    for (var i = 0; i < HOOKS.dayList.length; i++) {
+      try { var l = HOOKS.dayList[i](k); if (l) return l; } catch (e) { console.warn('dayList', e); }
+    }
     var day = fromKey(k).getDay();
     HOOKS.dayAlias.forEach(function (f) { try { var alt = f(k, day); if (alt != null) day = alt; } catch (e) { console.warn('dayAlias', e); } });
     return state.templates[day] || [];
@@ -771,7 +780,7 @@
     var s = planScope();
     if (s === 'today') {
       var k = todayKey();
-      if (!state.overrides[k]) state.overrides[k] = clone(state.templates[today().getDay()]);
+      if (!state.overrides[k]) state.overrides[k] = clone(baseList(k));
       return state.overrides[k];
     }
     return state.templates[s];
@@ -803,7 +812,7 @@
     if (s === 'today' && state.overrides[k]) btns += '<button class="btn ghost" data-act="reset-today">Use the normal ' + DAYS_FULL[t.getDay()] + ' plan</button>';
     var prayNote = '';
     return '<div class="chips">' + chipsHtml + '</div>' +
-      '<div class="plan-head"><h2>' + esc(title) + '</h2><p class="muted">' + esc(hint) + '</p>' + prayNote + '</div>' +
+      '<div class="plan-head"><h2>' + esc(title) + '</h2><p class="muted">' + esc(hint) + '</p>' + prayNote + '</div>' + runHooks('planTop', s) +
       '<section style="margin-top:14px">' + (rows ? '<ol class="blocklist">' + rows + '</ol>' : '<p class="muted">No blocks yet.</p>') +
       '<div class="row-btns">' + btns + '</div></section>';
   }

@@ -2034,7 +2034,7 @@
     save: save, saveSoon: saveSoon, render: render, toast: toast, setTab: setTab, openSheet: openSheet, closeSheet: closeSheet,
     esc: esc, pad: pad, dateKey: dateKey, fromKey: fromKey, today: today, todayKey: todayKey, addDays: addDays, toMin: toMin, minToT: minToT,
     fmt12: fmt12, fmtDur: fmtDur, nowMin: nowMin, shortDate: shortDate, num1: num1, uid: uid, clone: clone, catColor: catColor, byStart: byStart,
-    dayRec: dayRec, peekDay: peekDay, displayList: displayList, blocksForDate: blocksForDate, prayerBlocks: prayerBlocks, accountable: accountable,
+    dayRec: dayRec, peekDay: peekDay, displayList: displayList, baseList: baseList, blocksForDate: blocksForDate, prayerBlocks: prayerBlocks, accountable: accountable,
     hasGoal: hasGoal, weightGoal: weightGoal, latestWeight: latestWeight, totals: totals, activeHabits: activeHabits, reviewOf: reviewOf, REASONS: REASONS,
     LN: LN, enableReminders: enableReminders, ensureChannels: ensureChannels, queueReschedule: queueReschedule, reschedule: reschedule, statTile: statTile, foodKcal: foodKcal,
     acc: acc, ul: ul, dayIni: dayIni, religion: religion, isMuslim: isMuslim, dashTile: dashTile, reportTimeFor: reportTimeFor, armed: armed, isTyping: isTyping, tab: function () { return tab; }, sheetOpen: function () { return sheetOpen; },

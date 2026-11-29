@@ -1,7 +1,7 @@
 /* Zain Life — extra features plugged into app.js through window.LP hooks:
    water, mood, focus timer, moving missed tasks, workout logger, waist + progress photos,
    steps & sleep (Health Connect), Ramadan mode, Quran progress, prayer streaks, Qibla, athkar,
-   savings goals, people, weekly review, automatic backup files and the home-screen widget. */
+   savings goals, people, the weekly review reminder, automatic backup files and the home-screen widget. */
 (function () {
   'use strict';
   var L = window.LP;
@@ -739,110 +739,8 @@
   A['p-talk'] = function (el) { var p = F().people.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0]; if (p) { p.last = todayKey(); L.save(); L.render(); toast('Logged: ' + p.name); } };
   A['p-del'] = function (el) { if (!L.armed(el, 'Sure?')) return; var id = el.getAttribute('data-id'); F().people = F().people.filter(function (x) { return x.id !== id; }); L.save(); L.render(); };
 
-  /* =====================================================================
-     WEEKLY REVIEW (Saturday to Friday)
-     ===================================================================== */
-  var weekOff = 0;
-  function weekStart(d) { return addDays(d, -((d.getDay() + 1) % 7)); }
-  function dayStats(d) {
-    var k = dateKey(d), rec = L.peekDay(k), isToday = k === todayKey(), m = L.nowMin();
-    var blocks = L.blocksForDate(d).filter(L.accountable), done = 0, counted = 0;
-    blocks.forEach(function (b) {
-      if (rec.done[b.id]) { done++; counted++; } else if (!(isToday && toMin(b.end) > m)) counted++;
-    });
-    return { k: k, d: d, rec: rec, blocks: blocks, done: done, counted: counted, pct: counted ? done / counted : null };
-  }
+  // The weekly review has its own page now (weekly.js).
   function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
-  function pctTxt(x) { return Math.round(x * 100) + '%'; }
-  function weekData(off) {
-    var start = addDays(weekStart(today()), off * 7), days = [];
-    for (var i = 0; i < 7; i++) { var d = addDays(start, i); if (d <= today()) days.push(dayStats(d)); }
-    return { start: start, days: days };
-  }
-  function weeklyReview() {
-    var W = weekData(weekOff), days = W.days, lim = +L.st().settings.limit;
-    var nav = '<div class="daynav"><button class="nav" data-act="wr-prev" aria-label="Previous week">‹</button><button class="dl" data-act="wr-now">' +
-      (weekOff ? esc(L.shortDate(dateKey(W.start))) + ' – ' + esc(L.shortDate(dateKey(addDays(W.start, 6)))) : 'This week') +
-      '</button><button class="nav" data-act="wr-next" aria-label="Next week"' + (weekOff ? '' : ' disabled') + '>›</button></div>';
-    var done = 0, counted = 0, missed = {}, reasons = {}, bad = 0, pr = {}, scr = [], over = 0, sleep = [], steps = [], water = [], mood = [], energy = [], focus = 0, wk = 0;
-    days.forEach(function (s) {
-      done += s.done; counted += s.counted;
-      var rv = (s.rec.review && s.rec.review.items) || {};
-      s.blocks.forEach(function (b) {
-        if (b.prayer) { pr[b.id] = pr[b.id] || [0, 0]; pr[b.id][1]++; if (s.rec.done[b.id]) pr[b.id][0]++; }
-        if (!b.prayer && !s.rec.done[b.id] && !(s.k === todayKey() && toMin(b.end) > L.nowMin())) {
-          var t = b.title.replace(/ · .*/, '');
-          missed[t] = missed[t] || { n: 0, why: {} }; missed[t].n++;
-          var it = rv[b.id]; if (it && it.reason) { missed[t].why[it.reason] = (missed[t].why[it.reason] || 0) + 1; reasons[it.reason] = (reasons[it.reason] || 0) + 1; }
-          if (it && it.verdict === 'bad') bad++;
-        }
-      });
-      if (s.rec.screen != null) { scr.push(+s.rec.screen); if (+s.rec.screen > lim) over++; }
-      if (s.rec.sleepMin) sleep.push(s.rec.sleepMin);
-      if (s.rec.steps != null) steps.push(s.rec.steps);
-      if (waterMl(s.rec)) water.push(waterMl(s.rec));
-      if (s.rec.mood && s.rec.mood.m) mood.push(s.rec.mood.m);
-      if (s.rec.mood && s.rec.mood.e) energy.push(s.rec.mood.e);
-      focus += s.rec.focus || 0;
-      if (F().workouts[s.k]) wk++;
-    });
-    if (!counted) return nav + '<div class="card"><p class="muted">Nothing to review for this week yet.</p></div>';
-    var prev = weekData(weekOff - 1), pd = 0, pc = 0;
-    prev.days.forEach(function (s) { pd += s.done; pc += s.counted; });
-    var cmp = pc ? (done / counted - pd / pc) : null;
-    var tiles = L.statTile('Plan done', pctTxt(done / counted), cmp == null ? '' : (cmp >= 0 ? '+' : '−') + Math.abs(Math.round(cmp * 100)) + ' pts vs last week') +
-      L.statTile('Workouts', wk) + (focus ? L.statTile('Focused', L.fmtDur(focus)) : '') +
-      (scr.length ? L.statTile('Social media', Math.round(avg(scr)) + ' min/day', over + ' day' + (over === 1 ? '' : 's') + ' over') : '') +
-      (sleep.length ? L.statTile('Sleep', fmtSleep(Math.round(avg(sleep))), 'average') : '') +
-      (steps.length ? L.statTile('Steps', Math.round(avg(steps)).toLocaleString(), 'a day') : '') +
-      (water.length ? L.statTile('Water', num1(avg(water) / 1000) + ' L', 'a day') : '') +
-      (mood.length ? L.statTile('Mood', num1(avg(mood)) + '/5', energy.length ? 'energy ' + num1(avg(energy)) + '/5' : '') : '')
-      + (L.weekTiles ? L.weekTiles(days) : '');
-    var ws = L.st().weights.filter(function (w) { var d = fromKey(w.date); return d >= W.start && d <= addDays(W.start, 6); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-    var lastBefore = L.st().weights.filter(function (w) { return fromKey(w.date) < W.start; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
-    if (ws.length && lastBefore) { var ch = ws[ws.length - 1].kg - lastBefore.kg; tiles += L.statTile('Weight', (ch > 0 ? '+' : ch < 0 ? '−' : '') + num1(Math.abs(ch)) + ' kg', 'vs last weigh-in'); }
-
-    // Day strip
-    var strip = '<div class="wr-strip">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) {
-      var d = addDays(W.start, i), s = days[i];
-      var p = s && s.pct != null ? s.pct : null;
-      return '<button class="wr-day" data-act="wr-open" data-date="' + dateKey(d) + '"' + (s ? '' : ' disabled') + '><span class="wr-bar"><span style="height:' + (p == null ? 0 : Math.max(4, p * 100)) + '%"></span></span><span>' + L.dayIni(d.getDay()) + '</span></button>';
-    }).join('') + '</div>';
-
-    // Insights
-    var ins = [], RN = {}; L.REASONS.forEach(function (r) { RN[r[0]] = r[1]; });
-    var top = Object.keys(missed).sort(function (a, b) { return missed[b].n - missed[a].n; })[0];
-    if (top && missed[top].n >= 2) {
-      var why = Object.keys(missed[top].why).sort(function (a, b) { return missed[top].why[b] - missed[top].why[a]; })[0];
-      ins.push('<b>' + esc(top) + '</b> was missed ' + missed[top].n + ' times' + (why ? ', mostly “' + esc(RN[why]) + '”.' : '. Note why in the nightly report to see a pattern.'));
-    }
-    var worstP = Object.keys(pr).sort(function (a, b) { return pr[a][0] / pr[a][1] - pr[b][0] / pr[b][1]; })[0];
-    if (worstP && pr[worstP][0] < pr[worstP][1]) {
-      var pn = worstP.replace('p-', ''); pn = pn.charAt(0).toUpperCase() + pn.slice(1);
-      ins.push('<b>' + esc(pn) + '</b> was your hardest prayer: ' + pr[worstP][0] + ' of ' + pr[worstP][1] + ' ticked.');
-    }
-    function splitBy(test, label1, label2) {
-      var a = [], b = [];
-      days.forEach(function (s) { if (s.pct == null) return; var t = test(s); if (t === true) a.push(s.pct); else if (t === false) b.push(s.pct); });
-      if (a.length >= 2 && b.length >= 2 && Math.abs(avg(a) - avg(b)) >= 0.15) ins.push(label1 + ' you finished <b>' + pctTxt(avg(a)) + '</b> of your plan, vs <b>' + pctTxt(avg(b)) + '</b> ' + label2 + '.');
-    }
-    splitBy(function (s) { return s.rec.screen == null ? null : +s.rec.screen > lim; }, 'On days you scrolled past your limit', 'on the others');
-    splitBy(function (s) { var prevRec = s.rec.sleepMin; return prevRec ? prevRec < 420 : null; }, 'After short nights (under 7 hours)', 'after full ones');
-    var mw = [], mn = [];
-    days.forEach(function (s) { if (s.rec.mood && s.rec.mood.m) (F().workouts[s.k] ? mw : mn).push(s.rec.mood.m); });
-    if (mw.length >= 2 && mn.length >= 2 && Math.abs(avg(mw) - avg(mn)) >= 0.5) ins.push('Your mood averaged <b>' + num1(avg(mw)) + '</b> on workout days and <b>' + num1(avg(mn)) + '</b> on the rest.');
-    var best = days.filter(function (s) { return s.pct != null && s.counted >= 3; }).sort(function (a, b) { return b.pct - a.pct; })[0];
-    if (best) ins.push('Best day: <b>' + L.DAYS_FULL[best.d.getDay()] + '</b>, ' + pctTxt(best.pct) + ' done. What made it work?');
-    if (bad) ins.push('You marked ' + bad + ' missed task' + (bad === 1 ? '' : 's') + ' as “should have done”. Those are the ones to protect next week.');
-
-    return nav + '<div class="card"><div class="kcal"><span class="big">' + done + '</span><span class="of">of ' + counted + ' tasks done</span></div>' + strip +
-      '<div class="rs-grid">' + tiles + '</div></div>' +
-      (ins.length ? '<div class="card" style="margin-top:12px"><span class="lbl">What the week says</span><ul class="ins">' + ins.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '');
-  }
-  A['wr-prev'] = function () { weekOff--; L.render(); };
-  A['wr-next'] = function () { if (weekOff < 0) { weekOff++; L.render(); } };
-  A['wr-now'] = function () { weekOff = 0; L.render(); };
-  A['wr-open'] = function (el) { L.openReport(el.getAttribute('data-date')); };
 
 
   /* =====================================================================
@@ -965,9 +863,7 @@
   });
   function renderLife() {
     syncHealth(false);
-    return sec('Weekly review', weeklyReview() +
-        '<div class="card" style="margin-top:12px"><label class="setrow"><span><span class="st">Remind me on Friday evening</span><br><span class="sd">A notification at 8 pm to look back at the week</span></span>' +
-        '<span class="switch"><input type="checkbox" id="weekly-on"' + (F().weekly ? ' checked' : '') + '><span></span></span></label></div>') +
+    return sec('Weekly review', '<button class="card dcard" data-tab="weekly"><b>Open weekly review</b><p class="muted small" style="margin-top:4px">See what worked, then set next week’s focus.</p></button>') +
       holidaysSection() + peopleSection();
   }
   // Faith and Ramadan live in the Spiritual health tab.
@@ -1038,7 +934,7 @@
     }
   });
   H.tap.push(function (x) {
-    if (x.type === 'week') { weekOff = 0; L.setTab('life'); return true; }
+    if (x.type === 'week') { if (L.openWeekly) L.openWeekly(0); else L.setTab('life'); return true; }
     if (x.type === 'athkar') { L.setTab('spiritual'); return true; }
     if (x.type === 'focus') { L.setTab('focus'); return true; }
     if (x.type === 'ramadan' || x.type === 'focus') { L.setTab('today'); return true; }

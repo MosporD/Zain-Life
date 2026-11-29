@@ -1516,9 +1516,6 @@
       (native ? '<div class="setrow"><span><span class="st">Test it</span><br><span class="sd">Pops up in 5 seconds. Lock the phone or switch apps to see it.</span></span>' +
         '<button class="btn ghost" data-act="test-reminder">Send test</button></div>' : '') +
       '</div></section>' +
-      '<section><h2>Backup</h2><div class="card">' +
-      '<div class="row-btns"><button class="btn" data-act="export">Copy backup</button><button class="btn ghost" data-act="import">Restore from backup</button></div>' +
-      '<textarea id="bk" placeholder="Your backup text appears here. To restore, paste a backup here and tap Restore." style="margin-top:12px;font-size:.8rem"></textarea></div></section>' +
       runHooks('settings', 'general') +
       '<section><div class="card"><div class="setrow"><span><span class="st">Start over</span><br><span class="sd">Erase everything and run setup again</span></span><button class="btn warn" data-act="reset-all">Erase</button></div></div>' +
       '<p class="muted small" style="text-align:center;margin-top:18px">Zain Life 1.0 · a general plan, not medical or financial advice. Your physio and doctor know your body; where they differ, follow them.</p></section>';
@@ -1538,26 +1535,7 @@
     else body = runHooks('settings', setGroup) || '<div class="card"><p class="muted small">Nothing to set here yet.</p></div>';
     return bar + body;
   }
-  function exportData() {
-    var txt = JSON.stringify(state), bk = $('bk');
-    bk.value = txt;
-    var done = function () { toast('Backup copied. Paste it somewhere safe.'); };
-    var fallback = function () { bk.focus(); bk.select(); toast('Select all and copy the text below'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
-  }
-  function importData(btn) {
-    var raw = $('bk').value.trim();
-    if (!raw) { toast('Paste a backup into the box first'); return; }
-    var parsed;
-    try { parsed = JSON.parse(raw); } catch (e) { toast('That is not a valid backup'); return; }
-    if (!parsed || !parsed.templates || !parsed.settings) { toast('That is not a Zain Life backup'); return; }
-    if (!armed(btn, 'Tap again: replaces everything')) return;
-    var restored = normalize(parsed);
-    // Backups from the older Reset app have no profile: keep their plan and skip setup.
-    if (!restored.profile) restored.profile = { name: '', goals: [], done: true, legacy: true };
-    state = restored;
-    save(); applyTheme(); render(); queueReschedule(); toast('Backup restored');
-  }
+  // Copying and restoring backups (locked with a password) lives in backup.js.
 
   /* ---------------- two-step confirm ---------------- */
   function armed(btn, label) {
@@ -1909,8 +1887,6 @@
       render(); configureWatch(); queueReschedule();
     },
     'theme': function (el) { state.settings.theme = el.getAttribute('data-v'); save(); applyTheme(); render(); },
-    'export': exportData,
-    'import': importData,
     'set-group': function (el) { setGroup = el.getAttribute('data-v'); render(); window.scrollTo(0, 0); },
     'reset-all': function () {
       openSheet('<h3>Erase everything?</h3>' +

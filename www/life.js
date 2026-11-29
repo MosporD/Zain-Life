@@ -1,7 +1,7 @@
 /* Zain Life — extra features plugged into app.js through window.LP hooks:
    water, mood, focus timer, moving missed tasks, workout logger, waist + progress photos,
    steps & sleep (Health Connect), Ramadan mode, Quran progress, prayer streaks, Qibla, athkar,
-   savings goals, people, the weekly review reminder, automatic backup files and the home-screen widget. */
+   savings goals, people, the weekly review reminder and the home-screen widget (backup files: backup.js). */
 (function () {
   'use strict';
   var L = window.LP;
@@ -871,7 +871,8 @@
   // Faith and Ramadan live in the Spiritual health tab.
   H.healthSpiritual.push(function () { return L.isMuslim() ? faithSection() + sec('Ramadan', ramadanCard()) : ''; });
   L.TABS.life = ['Life', renderLife];
-  L.lifeData = F;                   // shared with money.js
+  L.lifeData = F;                   // shared with money.js and backup.js
+  L.photos = photos; L.savePhotos = savePhotos;   // backup.js puts progress photos in the backup
   L.savingsSection = savingsSection;
 
   /* ---------------- report tiles ---------------- */
@@ -897,7 +898,6 @@
       (want ? L.enableReminders() : Promise.resolve(true)).then(function () { f[key] = want; L.save(); L.reschedule(); toast(want ? 'Reminder on' : 'Reminder off'); });
     }
     else if (t.id === 'sv-monthly') { var v = parseFloat(t.value); f.savings.monthly = v > 0 ? v : 0; L.save(); L.render(); }
-    else if (t.id === 'bk-auto') { f.backup.auto = t.checked; L.save(); if (t.checked) autoBackup(true); }
   });
 
   /* =====================================================================
@@ -944,62 +944,6 @@
   });
 
   /* =====================================================================
-     BACKUP FILES (weekly, automatic) + restore
-     ===================================================================== */
-  function backupBlob() { return JSON.stringify({ app: 'lifeplanner', v: 1, saved: new Date().toISOString(), state: L.st(), photos: photos() }); }
-  function saveBackupFile(quiet) {
-    var n = NP(), name = 'ZainLife-backup-' + todayKey() + '.json', data = backupBlob();
-    var done = function () { F().backup.last = todayKey(); L.save(); if (!quiet) { toast('Saved to Downloads/ZainLife'); L.render(); } };
-    if (n) return n.saveBackup({ name: name, data: data }).then(done).catch(function (e) { if (!quiet) toast('Could not save the backup: ' + (e && e.message || 'error')); });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    done(); return Promise.resolve();
-  }
-  // Runs when the app opens: one file a week, kept in Downloads/ZainLife so it survives an uninstall.
-  function autoBackup(force) {
-    var b = F().backup;
-    if (!NP() || !b.auto || !L.st().profile) return;
-    if (!force && b.last && daysAgo(b.last) < 7) return;
-    saveBackupFile(true);
-  }
-  H.settings.push(function (group) {
-    if (group !== 'general') return '';
-    var b = F().backup, native = !!NP();
-    return '<section><h2>Backup files</h2><div class="card">' +
-      '<label class="setrow"><span><span class="st">Weekly backup file</span><br><span class="sd">' + (native ? 'Saved to Downloads/ZainLife. Survives uninstalling the app.' : 'Works in the installed app') + '</span></span>' +
-      '<span class="switch"><input type="checkbox" id="bk-auto"' + (b.auto ? ' checked' : '') + (native ? '' : ' disabled') + '><span></span></span></label>' +
-      '<p class="muted small">' + (b.last ? 'Last backup: ' + esc(L.shortDate(b.last)) : 'No backup file yet.') + '</p>' +
-      '<div class="row-btns"><button class="btn" data-act="bk-save">Save a backup now</button><label class="btn ghost filebtn">Restore from file<input type="file" accept="application/json,.json,text/plain" id="bk-file" hidden></label></div>' + '</div></section>';
-  });
-  A['bk-save'] = function () { saveBackupFile(false); };
-  var pendingRestore = null;
-  document.addEventListener('change', function (e) {
-    if (e.target.id !== 'bk-file' || !e.target.files || !e.target.files[0]) return;
-    var rd = new FileReader();
-    rd.onload = function () {
-      var o;
-      try { o = JSON.parse(rd.result); } catch (err) { toast('That file is not a Zain Life backup'); return; }
-      var st = o && o.state ? o.state : o;
-      if (!st || !st.templates || !st.settings) { toast('That file is not a Zain Life backup'); return; }
-      pendingRestore = { state: st, photos: o.photos || null };
-      L.openSheet('<h3>Restore this backup?</h3><p class="small">' + (o.saved ? 'Saved ' + esc(new Date(o.saved).toLocaleString()) + '. ' : '') + 'It replaces everything in the app now.</p>' +
-        '<div class="row-btns"><button class="btn warn" data-act="bk-restore">Replace and restore</button><button class="btn ghost" data-act="close-sheet">Cancel</button></div>');
-    };
-    rd.readAsText(e.target.files[0]);
-    e.target.value = '';
-  });
-  A['bk-restore'] = function () {
-    if (!pendingRestore) return;
-    var s = L.normalize(pendingRestore.state);
-    if (!s.profile) s.profile = { name: '', goals: [], done: true, legacy: true };
-    L.setState(s);
-    if (pendingRestore.photos) savePhotos(pendingRestore.photos);
-    pendingRestore = null;
-    L.save(); L.closeSheet(); L.applyTheme(); L.render(); L.queueReschedule(); toast('Backup restored');
-  };
-
-  /* =====================================================================
      HOME-SCREEN WIDGET (native PlannerWidget reads what we push here)
      ===================================================================== */
   var widgetTimer = null;
@@ -1036,10 +980,10 @@
     }).catch(function () {});
   }
   H.saved.push(pushWidgetSoon);
-  H.resume.push(function () { pullWidgetDone().then(pushWidget); syncHealth(true); autoBackup(false); });
+  H.resume.push(function () { pullWidgetDone().then(pushWidget); syncHealth(true); });
   // Weekly backup + first sync after the app has started.
   document.addEventListener('DOMContentLoaded', function () {
     autoRamadan();
-    setTimeout(function () { pullWidgetDone().then(pushWidget); syncHealth(true); autoBackup(false); }, 2500);
+    setTimeout(function () { pullWidgetDone().then(pushWidget); syncHealth(true); }, 2500);
   });
 })();

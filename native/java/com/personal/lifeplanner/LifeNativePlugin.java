@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -21,6 +22,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONArray;
@@ -61,6 +63,40 @@ public class LifeNativePlugin extends Plugin {
         } catch (Exception e) {
             call.reject(e.getMessage() == null ? "Could not save" : e.getMessage());
         }
+    }
+
+    /** Deletes the unlocked backup files (from before backups had a password) in Downloads/<brand folder>.
+     *  Android only lists the files this install made, so older ones stay; resolves {deleted}. */
+    @PluginMethod
+    public void cleanBackups(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 29) { call.reject("Backup files need Android 10 or newer"); return; }
+        int deleted = 0;
+        ContentResolver r = getContext().getContentResolver();
+        Uri base = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        String folder = Environment.DIRECTORY_DOWNLOADS + "/" + getContext().getString(R.string.brand_folder);
+        String[] cols = { MediaStore.MediaColumns._ID };
+        String sel = MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?";
+        String[] args = { folder + "%", "%-backup-%.json" };
+        try (Cursor c = r.query(base, cols, sel, args, null)) {
+            while (c != null && c.moveToNext()) {
+                Uri uri = Uri.withAppendedPath(base, String.valueOf(c.getLong(0)));
+                byte[] head = new byte[24];
+                int n = 0;
+                try (InputStream in = r.openInputStream(uri)) {
+                    if (in == null) continue;
+                    while (n < head.length) { int k = in.read(head, n, head.length - n); if (k < 0) break; n += k; }
+                } catch (Exception e) { continue; }
+                // Locked backups start with {"lock":"AES-GCM" (backup.js writes that field first).
+                if (new String(head, 0, n, StandardCharsets.UTF_8).replace(" ", "").startsWith("{\"lock\"")) continue;
+                try { if (r.delete(uri, null, null) > 0) deleted++; } catch (Exception e) { /* not ours */ }
+            }
+        } catch (Exception e) {
+            call.reject(e.getMessage() == null ? "Could not remove" : e.getMessage());
+            return;
+        }
+        JSObject res = new JSObject();
+        res.put("deleted", deleted);
+        call.resolve(res);
     }
 
     /** {data}: today's and tomorrow's blocks for the home-screen widget. */

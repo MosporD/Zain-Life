@@ -25,7 +25,7 @@ assert.ok(html.includes('brand/personal/logo.svg') && html.includes('brand/perso
 assert.ok(html.includes(P.mark), 'splash uses the personal mark');
 assert.ok(!html.includes('challenge.js') && !fs.existsSync(path.join(mine, 'challenge.js')), 'challenge left in');
 assert.ok(!fs.existsSync(path.join(mine, 'brand', 'zain')), 'Zain logo shipped');
-assert.ok(read(mine, 'life.js').includes('Downloads/' + P.folder), 'backup folder renamed');
+assert.ok(read(mine, 'backup.js').includes('Downloads/' + P.folder), 'backup folder renamed');
 assert.ok(read(mine, 'ar.js').includes(P.nameAr), 'Arabic name');
 // Arabic words that merely contain the letters of the short name stay intact ("تخزين" = storage).
 const ar = read(path.join(__dirname, '..', 'www'), 'ar.js');

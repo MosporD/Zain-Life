@@ -22,6 +22,8 @@
   }
   function nextKey(k) { return L.dateKey(L.addDays(L.fromKey(k), 1)); }
   function shutList() { var s = L.st().settings; if (!Array.isArray(s.shutdown)) s.shutdown = DEFAULT_SHUT.map(function (x) { return { id: x.id, t: x.t }; }); return s.shutdown; }
+  // The built-in checklist items are app text (translated); ones the person adds are theirs (left as typed).
+  function isDefault(x) { return DEFAULT_SHUT.some(function (d) { return d.id === x.id && d.t === x.t; }); }
   function has(k, t) { var low = String(t).trim().toLowerCase(); return tops(k).some(function (x) { return x.t.toLowerCase() === low; }); }
   function addTop(k, t, task) {
     t = String(t || '').trim();
@@ -82,7 +84,7 @@
     var n = list.filter(function (x) { return ticks[x.id]; }).length;
     return '<div class="card"><div class="sec-h" style="margin:0"><span class="lbl">Shutdown checklist</span><span class="muted small">' + n + '/' + list.length + '</span></div>' +
       '<ul class="job-tasks">' + list.map(function (x) {
-        return '<li><button class="job-tick' + (ticks[x.id] ? ' on' : '') + '" data-act="t3-shut" data-k="' + k + '" data-id="' + esc(x.id) + '" aria-label="Tick"></button><span class="ln"><b class="notr">' + esc(x.t) + '</b></span></li>';
+        return '<li><button class="job-tick' + (ticks[x.id] ? ' on' : '') + '" data-act="t3-shut" data-k="' + k + '" data-id="' + esc(x.id) + '" aria-label="Tick"></button><span class="ln"><b' + (isDefault(x) ? '' : ' class="notr"') + '>' + esc(x.t) + '</b></span></li>';
       }).join('') + '</ul><div class="row-btns" style="margin-top:4px"><button class="btn ghost" data-act="t3-shut-edit">Edit list</button></div></div>';
   }
   function pickCard(k) {
@@ -116,7 +118,7 @@
   function shutSheet() {
     L.openSheet('<h3>Shutdown checklist</h3><p class="muted small">What you do before you call it a day. It shows in the nightly report.</p>' +
       '<ul class="loglist">' + shutList().map(function (x) {
-        return '<li><span class="ln notr">' + esc(x.t) + '</span><button class="x" data-act="t3-shut-del" data-id="' + esc(x.id) + '" aria-label="Remove">×</button></li>';
+        return '<li><span class="ln' + (isDefault(x) ? '' : ' notr') + '">' + esc(x.t) + '</span><button class="x" data-act="t3-shut-del" data-id="' + esc(x.id) + '" aria-label="Remove">×</button></li>';
       }).join('') + '</ul><div class="sd-q" style="margin-top:12px"><input type="text" id="t3-shut-in" placeholder="e.g. Write tomorrow’s first step" maxlength="80"><button class="btn" data-act="t3-shut-add">Add</button></div>' +
       '<div class="row-btns"><button class="btn ghost" data-act="close-sheet">Done</button></div>');
   }

@@ -932,3 +932,21 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
 .t3-s { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: start; width: 100%;
   border: 1px dashed var(--line); background: var(--surface); color: var(--fg); border-radius: 14px; padding: 10px 14px; font: inherit; cursor: pointer; }
 .t3-s span { font-size: .78rem; opacity: .7; }
+
+/* Energy check + real hours (energy.js) */
+.en-list li { gap: 8px; }
+.en-list .ln { flex: 1; min-width: 0; }
+.en-chips { display: flex; gap: 4px; flex: 0 0 auto; }
+.en-chip { width: 36px; height: 32px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: .8rem; padding: 0; }
+.en-chip.on.en-up { background: #22a06b; border-color: #22a06b; color: #fff; }
+.en-chip.on.en-flat { background: var(--muted); border-color: var(--muted); color: var(--bg); }
+.en-chip.on.en-down { background: var(--warn); border-color: var(--warn); color: var(--warn-ink); }
+.en-bars { position: relative; height: 10px; margin-top: 6px; }
+.en-bars span { position: absolute; inset-inline-start: 0; top: 0; height: 10px; border-radius: 6px; }
+.en-plan { border: 1.5px dashed var(--muted); box-sizing: border-box; }
+.en-real { opacity: .9; }
+.en-split { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin-top: 6px; background: var(--line); }
+.en-s-up { background: #22a06b; } .en-s-flat { background: var(--muted); opacity: .5; } .en-s-down { background: var(--warn); }
+.en-tops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.en-tops ul { margin: 4px 0 0; padding-inline-start: 18px; }
+.en-tops li { margin: 2px 0; }

@@ -27,6 +27,7 @@
   function hrs(min) { return min >= 60 ? num1(min / 60) + 'h' : Math.round(min) + 'm'; }
   function sec(title, body, right) { return '<section><div class="sec-h"><h2>' + title + '</h2>' + (right || '') + '</div>' + body + '</section>'; }
 
+  L.blockMin = blockMin;
   function weekStart(d) { return addDays(d, -((d.getDay() + 1) % 7)); }
   function blockMin(b) { var s = toMin(b.start), e = toMin(b.end); return e > s ? e - s : e < s ? e + 1440 - s : 0; }
   function dayStats(d) {
@@ -238,7 +239,7 @@
     W.days.forEach(function (s) { done += s.done; counted += s.counted; });
     var head = nav(W);
     if (!counted) return head + '<div class="card"><p class="muted">Nothing to review for this week yet.</p></div>' + thisFocusCard(W) + lookBackCard(W) + L.runHooks('weeklyExtra', W);
-    return head + hero(W, done, counted) + thisFocusCard(W) + winsCard(W) + areasCard(W) + insightsCard(W) + tilesCard(W) + trendCard() + lookBackCard(W) + L.runHooks('weeklyExtra', W) +
+    return head + hero(W, done, counted) + thisFocusCard(W) + winsCard(W) + areasCard(W) + L.runHooks('weeklyAreas', W) + insightsCard(W) + tilesCard(W) + trendCard() + lookBackCard(W) + L.runHooks('weeklyExtra', W) +
       '<div class="card" style="margin-top:12px"><label class="setrow"><span><span class="st">Remind me on Friday evening</span><br><span class="sd">A notification at 8 pm to look back at the week</span></span>' +
       '<span class="switch"><input type="checkbox" id="weekly-on"' + (life().weekly ? ' checked' : '') + '><span></span></span></label></div>';
   }

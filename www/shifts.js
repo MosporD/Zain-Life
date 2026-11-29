@@ -25,7 +25,9 @@
   ];
 
   /* ---------------- data ---------------- */
-  function cfg() { var s = L.st().shifts; return s && s.on && s.pattern && s.anchor ? s : null; }
+  // Everything here shows only for people who said they work in shifts (setup or Settings > Work).
+  function worker() { var p = L.st().profile; return !!(p && p.shiftWorker); }
+  function cfg() { var s = L.st().shifts; return worker() && s && s.on && s.pattern && s.anchor ? s : null; }
   function hoursOf(c, k) { return (c.hours && c.hours[k]) || DEF_HOURS[k]; }
   function overnight(c, k) { return k !== 'O' && hoursOf(c, k).e > 1440; }
   function dayIdx(c, k) { return Math.round((fromKey(k) - fromKey(c.anchor)) / 86400000); }
@@ -128,6 +130,7 @@
   /* ---------------- Work tab + Settings ---------------- */
   function shiftCard() {
     var c = cfg();
+    if (!worker()) return '';
     if (!c) {
       return '<section><div class="card"><span class="lbl">Shift rotation</span><p class="small" style="margin-top:6px">Work in shifts? Set your rotation, like 2 days, 2 nights, 4 off, and your plan follows it day by day.</p>' +
         '<div class="row-btns"><button class="btn ghost" data-act="sh-open">Set up a rotation</button></div></div></section>';
@@ -145,10 +148,27 @@
   L.shiftHoursText = function (k) { var c = cfg(), x = c && kindOf(c, k); return x && x !== 'O' ? hoursText(hoursOf(c, x)) : ''; };
   H.settings.push(function (group) {
     if (group !== 'work' || !L.st().profile) return '';
-    var c = cfg();
-    return '<section><h2>' + (c ? 'Work' : 'Shifts') + '</h2><div class="card"><div class="setrow"><span><span class="st">Shift rotation</span><br><span class="sd">' +
-      (c ? esc((presetOf(c) || { name: 'Your own rotation' }).name) + ' · ' + 'Today: ' + KINDS[kindOf(c, todayKey())] : 'Off. Your plan follows your work days.') + '</span></span>' +
-      '<button class="btn ghost" data-act="sh-open">' + (c ? 'Change' : 'Set up') + '</button></div></div></section>';
+    var c = cfg(), w = worker();
+    return '<section><h2>Shifts</h2><div class="card"><label class="setrow"><span><span class="st">I work in shifts</span><br><span class="sd">Days, nights and days off that repeat, like NOC or field teams</span></span>' +
+      '<span class="switch"><input type="checkbox" id="sh-worker"' + (w ? ' checked' : '') + '><span></span></span></label>' +
+      (w ? '<div class="setrow"><span><span class="st">Shift rotation</span><br><span class="sd">' +
+        (c ? esc((presetOf(c) || { name: 'Your own rotation' }).name) + ' · ' + 'Today: ' + KINDS[kindOf(c, todayKey())] : 'Not set yet') + '</span></span>' +
+        '<button class="btn ghost" data-act="sh-open">' + (c ? 'Change' : 'Set up') + '</button></div>' : '') + '</div></section>';
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'sh-worker') return;
+    var st = L.st(), on = e.target.checked;
+    st.profile.shiftWorker = on;
+    if (!on && st.shifts) st.shifts.on = false;
+    cache = null;
+    L.save(); L.queueReschedule(); L.render();
+    if (on) A['sh-open']();
+    else L.toast('Rotation off. Your plan follows your work days again.');
+  });
+  // Said yes in setup but no rotation yet: a nudge on the Dashboard until it's set.
+  H.dashTop.push(function () {
+    if (!worker() || cfg()) return '';
+    return '<button class="card dcard dreport" data-act="sh-open"><span class="lbl">Shifts</span><b>Set up your shift rotation</b></button>';
   });
   H.planTop.push(function () {
     if (!cfg()) return '';
@@ -258,7 +278,10 @@
   /* ---------------- Arabic ---------------- */
   var AR = {
     'Day shift': 'وردية نهارية', 'Evening shift': 'وردية مسائية', 'Night shift': 'وردية ليلية', 'Day off': 'يوم راحة',
-    'Nap before your shift': 'قيلولة قبل ورديتك', 'day off': 'يوم راحة', 'Shift': 'الوردية',
+    'Nap before your shift': 'قيلولة قبل ورديتك', 'I work in shifts': 'أعمل بنظام الورديات', 'Not set yet': 'لم يُحدَّد بعد',
+    'Days, nights and days off that repeat, like NOC or field teams': 'أيام وليالٍ وأيام راحة تتكرر، مثل فرق مركز الشبكة أو الفرق الميدانية',
+    'Set up your shift rotation': 'أعدّ تناوب ورديّاتك', 'Do you work in shifts?': 'هل تعمل بنظام الورديات؟', 'Yes, on a rotation': 'نعم، بنظام تناوب',
+    'Like NOC or field teams: days, nights and days off that repeat. You set the rotation in the Work tab after setup.': 'مثل فرق مركز الشبكة أو الفرق الميدانية: أيام وليالٍ وأيام راحة تتكرر. تحدّد التناوب من تبويب العمل بعد الإعداد.', 'day off': 'يوم راحة', 'Shift': 'الوردية',
     'Shift rotation': 'تناوب الورديات', 'Shifts': 'الورديات', 'Your own rotation': 'تناوبك الخاص', 'Tomorrow:': 'غدًا:', 'Today:': 'اليوم:',
     'Work in shifts? Set your rotation, like 2 days, 2 nights, 4 off, and your plan follows it day by day.': 'تعمل بنظام الورديات؟ حدّد تناوبك، مثل يومين نهارًا ويومين ليلًا و4 أيام راحة، وستتبعه خطتك يومًا بيوم.',
     'Set up a rotation': 'أعدّ التناوب', 'Change rotation': 'غيّر التناوب', 'Set up': 'إعداد',

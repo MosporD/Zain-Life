@@ -408,7 +408,11 @@
       '<div class="q"><div class="choice">' + DAYS_FULL.map(function (n, i) {
         var on = d.workDays.indexOf(i) >= 0;
         return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="ob-workday" data-v="' + i + '" aria-pressed="' + on + '">' + n + '</button>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div></div>' +
+      '<div class="q"><span class="flabel">Do you work in shifts?</span><div class="choice">' +
+      '<button type="button" class="chip' + (d.shiftWorker ? '' : ' on') + '" data-act="ob-shift" data-v="0" aria-pressed="' + !d.shiftWorker + '">No</button>' +
+      '<button type="button" class="chip' + (d.shiftWorker ? ' on' : '') + '" data-act="ob-shift" data-v="1" aria-pressed="' + !!d.shiftWorker + '">Yes, on a rotation</button></div>' +
+      '<p class="hint">Like NOC or field teams: days, nights and days off that repeat. You set the rotation in the Work tab after setup.</p></div>';
   }
 
   var GRID_TEXT = {
@@ -1681,6 +1685,7 @@
       if (i >= 0) OB.d.goals.splice(i, 1); else OB.d.goals.push(g);
       renderOb();
     },
+    'ob-shift': function (el) { OB.d.shiftWorker = el.getAttribute('data-v') === '1'; renderOb(); },
     'ob-workday': function (el) {
       var d = +el.getAttribute('data-v'), i = OB.d.workDays.indexOf(d);
       if (i >= 0) OB.d.workDays.splice(i, 1); else OB.d.workDays.push(d);

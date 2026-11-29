@@ -866,7 +866,7 @@
   function renderLife() {
     syncHealth(false);
     return sec('Weekly review', '<button class="card dcard" data-tab="weekly"><b>Open weekly review</b><p class="muted small" style="margin-top:4px">See what worked, then set next week’s focus.</p></button>') +
-      holidaysSection() + peopleSection();
+      L.runHooks('life') + holidaysSection() + peopleSection();
   }
   // Faith and Ramadan live in the Spiritual health tab.
   H.healthSpiritual.push(function () { return L.isMuslim() ? faithSection() + sec('Ramadan', ramadanCard()) : ''; });

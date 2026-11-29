@@ -913,3 +913,14 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
 .rs-row .ln { display: grid; gap: 2px; }
 .rs-row .btn.sm { flex: 0 0 auto; white-space: nowrap; }
 .rs-fixed { margin: 8px 0 0; }
+
+/* Someday list (someday.js) */
+.sd-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.sd-add #sd-in { grid-column: 1 / -1; }
+.sd-add select, .sd-add input { min-width: 0; }
+.sd-list .lk { display: flex; align-items: center; gap: 6px; }
+.sd-list .lk .btn { padding: 7px 12px; font-size: .82rem; }
+.sd-n { opacity: .7; font-weight: 600; margin-inline-start: 2px; }
+.sd-q { display: flex; gap: 8px; }
+.sd-q input { flex: 1; min-width: 0; }
+.sd-targets { display: grid; gap: 8px; margin-top: 12px; }

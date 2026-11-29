@@ -237,13 +237,19 @@
     var W = weekData(weekOff), done = 0, counted = 0;
     W.days.forEach(function (s) { done += s.done; counted += s.counted; });
     var head = nav(W);
-    if (!counted) return head + '<div class="card"><p class="muted">Nothing to review for this week yet.</p></div>' + thisFocusCard(W) + lookBackCard(W);
-    return head + hero(W, done, counted) + thisFocusCard(W) + winsCard(W) + areasCard(W) + insightsCard(W) + tilesCard(W) + trendCard() + lookBackCard(W) +
+    if (!counted) return head + '<div class="card"><p class="muted">Nothing to review for this week yet.</p></div>' + thisFocusCard(W) + lookBackCard(W) + L.runHooks('weeklyExtra', W);
+    return head + hero(W, done, counted) + thisFocusCard(W) + winsCard(W) + areasCard(W) + insightsCard(W) + tilesCard(W) + trendCard() + lookBackCard(W) + L.runHooks('weeklyExtra', W) +
       '<div class="card" style="margin-top:12px"><label class="setrow"><span><span class="st">Remind me on Friday evening</span><br><span class="sd">A notification at 8 pm to look back at the week</span></span>' +
       '<span class="switch"><input type="checkbox" id="weekly-on"' + (life().weekly ? ' checked' : '') + '><span></span></span></label></div>';
   }
   L.TABS.weekly = ['Weekly review', renderWeekly];
   L.openWeekly = function (off) { weekOff = off || 0; L.setTab('weekly'); };
+  // Adds a point to this week's focus (Someday list "Move to"). False when the week already has 3.
+  L.addWeekFocus = function (t) {
+    var r = wkRec(dateKey(weekStart(today())));
+    if (r.goals.length >= MAX_GOALS) return false;
+    r.goals.push({ id: L.uid(), t: t, done: false }); L.save(); return true;
+  };
 
   /* ---------------- actions ---------------- */
   A['wr-prev'] = function () { weekOff--; L.render(); };

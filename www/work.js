@@ -360,6 +360,8 @@
   }
   L.paintWork = paintWork;          // shift rotations paint day and night shifts the same way
   L.TABS.work = ['Work', renderWork];
+  // Someday list "Move to": a plain task in General.
+  L.addWorkTask = function (title) { W().tasks.push({ id: uid('t'), title: title, project: '', due: null, done: false, doneAt: null, created: todayKey() }); L.save(); };
 
   // Inside the Now card: a line for the next meeting, when calendar access is on.
   H.nowExtra.push(function () {

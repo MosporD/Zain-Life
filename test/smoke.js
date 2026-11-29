@@ -19,11 +19,14 @@ const profile = { name: 'Test', sex: 'male', age: 27, height: 186, weight: 115, 
 const state = { profile, templates: P.buildTemplates(profile, 30).templates, settings: { city: 'amman' }, weights: [{ date: '2026-11-20', kg: 115 }] };
 (async () => {
   const b = await chromium.launch(); const errs = [];
-  for (const lang of ['en', 'ar']) {
+  // The third pass turns on a shift rotation (shifts.js), so rotation days are drawn everywhere.
+  const SHIFTS = { on: true, pattern: 'DDNNOOOO', anchor: '2026-11-25', hours: { D: { s: 420, e: 1140 }, N: { s: 1140, e: 1860 } } };
+  for (const run of ['en', 'ar', 'en+shifts']) {
+    const lang = run.slice(0, 2), extra = run.includes('shifts') ? { shifts: SHIFTS, profile: Object.assign({}, profile, { shiftWorker: true }) } : {};
     const pg = await b.newPage();
     pg.on('pageerror', e => errs.push(lang + ' pageerror: ' + e.message));
     pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(lang + ' console.' + m.type() + ': ' + m.text()); });
-    await pg.addInitScript(s => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('lifeplanner.v1', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(Object.assign({}, state, { settings: Object.assign({}, state.settings, { lang }) })));
+    await pg.addInitScript(s => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('lifeplanner.v1', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(Object.assign({}, state, extra, { settings: Object.assign({}, state.settings, { lang }) })));
     await pg.goto(`http://127.0.0.1:${port}/`); await pg.waitForTimeout(3500);
     const tabs = await pg.$$eval('#drawer [data-tab]', e => e.map(x => x.dataset.tab));
     let clicks = 0;
@@ -39,7 +42,7 @@ const state = { profile, templates: P.buildTemplates(profile, 30).templates, set
         await pg.evaluate(t => LP.setTab(t), t);
       }
     }
-    errs.push(`${lang}: ${tabs.length} tabs, ${clicks} buttons clicked`);
+    errs.push(`${run}: ${tabs.length} tabs, ${clicks} buttons clicked`);
     await pg.close();
   }
   await b.close(); srv.close();

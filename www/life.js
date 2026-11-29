@@ -330,7 +330,7 @@
     if (!src) { toast('Only planned tasks can be moved'); return; }
     var t = findSlot(k, src);
     if (t == null) { toast('No free slot left today. Try tomorrow.'); return; }
-    if (!s.overrides[k]) s.overrides[k] = L.clone(s.templates[today().getDay()]);
+    if (!s.overrides[k]) s.overrides[k] = L.clone(L.baseList(k));     // a shift-rotation day, or the weekday's plan
     var b = s.overrides[k].filter(function (x) { return x.id === id; })[0];
     var len = toMin(src.end) - toMin(src.start); if (len <= 0) len += 1440;
     b.start = minToT(t); b.end = minToT(Math.min(t + len, 1439)); b.remind = true;

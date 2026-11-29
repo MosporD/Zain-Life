@@ -98,13 +98,13 @@
   function running() { var t = W().timer; return t ? Math.max(0, Math.round((Date.now() - t.start) / 60000)) : 0; }
   function headerCard() {
     var wb = workBlocks(today()), first = wb[0], last = wb[wb.length - 1];
-    var rh = readHours(), isDay = rh && rh.days.indexOf(today().getDay()) >= 0;
-    var hours = isDay && W().hoursSet ? hoursText(rh) : !wb.length ? '' :
+    var rot = L.shiftOn && L.shiftOn(), rh = rot ? null : readHours(), isDay = rh && rh.days.indexOf(today().getDay()) >= 0;
+    var hours = rot && L.shiftHoursText(todayKey()) ? L.shiftHoursText(todayKey()) : isDay && W().hoursSet ? hoursText(rh) : !wb.length ? '' :
       first.start === '00:00' && wb.length === 1 ? 'Until ' + fmt12(last.end) + ' (last night’s shift)' : fmt12(first.start) + ' – ' + fmt12(last.end);
     return '<section><div class="card job-head"><div class="job-hrow"><span><span class="lbl">' + (wb.length ? 'Work today' : 'No work planned today') + '</span>' +
       (hours ? '<b class="job-hours">' + esc(hours) + '</b>' : '') + '</span>' +
       '<span class="job-logged"><b>' + esc(fmtDur(minsLogged(todayKey()))) + '</b><span class="muted small">logged</span></span></div>' +
-      '<div class="row-btns"><button class="btn" data-act="ft-open" data-title="Work">Focus now</button>' + (W().hoursSet && readHours() ? '<button class="btn ghost" data-act="job-hrs-open">Work hours</button>' : '') + '</div></div></section>';
+      '<div class="row-btns"><button class="btn" data-act="ft-open" data-title="Work">Focus now</button>' + (!rot && W().hoursSet && readHours() ? '<button class="btn ghost" data-act="job-hrs-open">Work hours</button>' : '') + '</div></div></section>';
   }
 
   /* ---------------- tasks ---------------- */
@@ -342,11 +342,17 @@
   H.settings.push(function (group) {
     if (group !== 'work') return '';
     var h = readHours(); if (!h) return '<section><div class="card"><p class="muted small">Run setup first to set your work hours.</p></div></section>';
+    if (L.shiftOn && L.shiftOn()) return '';
     return '<section><h2>Work</h2><div class="card"><div class="setrow"><span><span class="st">Work hours</span><br><span class="sd">' +
       esc(hoursText(h)) + ' · ' + esc(daysText(h.days)) + '</span></span><button class="btn ghost" data-act="job-hrs-open">Change</button></div></div></section>';
   });
 
-  function renderWork() { W(); return setupCard() + headerCard() + meetingsSection() + tasksSection() + timeSection(); }
+  function renderWork() {
+    W();
+    var rot = L.shiftOn && L.shiftOn();
+    return (rot ? '' : setupCard()) + headerCard() + (L.shiftCard ? L.shiftCard() : '') + meetingsSection() + tasksSection() + timeSection();
+  }
+  L.paintWork = paintWork;          // shift rotations paint day and night shifts the same way
   L.TABS.work = ['Work', renderWork];
 
   // Inside the Now card: a line for the next meeting, when calendar access is on.

@@ -121,6 +121,8 @@
   var HOOKS = { overlay: [], today: [], health: [], reportTiles: [], reportMissed: [], notifs: [], tap: [], resume: [], saved: [], settings: [], timeline: [], todayTop: [], filter: [], dashTiles: [], dashCards: [], dashSteps: [], dayAlias: [], dashTop: [], healthActivity: [], healthBody: [], focusTop: [], quick: [], nowExtra: [], reportExtra: [], todayTip: [], profileTop: [] };
   // Health tab parts: Physical uses healthActivity/healthBody; Mental and Spiritual have their own.
   HOOKS.healthMental = []; HOOKS.healthSpiritual = [];
+  // dayList: a whole day's plan from an extension (shift rotations); planTop: a note above the Plan editor.
+  HOOKS.dayList = []; HOOKS.planTop = [];
   function runHooks(name) { var a = [].slice.call(arguments, 1), out = ''; HOOKS[name].forEach(function (f) { try { var r = f.apply(null, a); if (typeof r === 'string') out += r; } catch (e) { console.warn(name, e); } }); return out; }
   var saveFailed = false;
   function save() {
@@ -130,6 +132,13 @@
 
   function displayList(k) {
     if (state.overrides[k]) return state.overrides[k];
+    return baseList(k);
+  }
+  // The plan a date follows when it has no one-off edits: a shift-rotation day, or its weekday's template.
+  function baseList(k) {
+    for (var i = 0; i < HOOKS.dayList.length; i++) {
+      try { var l = HOOKS.dayList[i](k); if (l) return l; } catch (e) { console.warn('dayList', e); }
+    }
     var day = fromKey(k).getDay();
     HOOKS.dayAlias.forEach(function (f) { try { var alt = f(k, day); if (alt != null) day = alt; } catch (e) { console.warn('dayAlias', e); } });
     return state.templates[day] || [];
@@ -399,7 +408,11 @@
       '<div class="q"><div class="choice">' + DAYS_FULL.map(function (n, i) {
         var on = d.workDays.indexOf(i) >= 0;
         return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="ob-workday" data-v="' + i + '" aria-pressed="' + on + '">' + n + '</button>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div></div>' +
+      '<div class="q"><span class="flabel">Do you work in shifts?</span><div class="choice">' +
+      '<button type="button" class="chip' + (d.shiftWorker ? '' : ' on') + '" data-act="ob-shift" data-v="0" aria-pressed="' + !d.shiftWorker + '">No</button>' +
+      '<button type="button" class="chip' + (d.shiftWorker ? ' on' : '') + '" data-act="ob-shift" data-v="1" aria-pressed="' + !!d.shiftWorker + '">Yes, on a rotation</button></div>' +
+      '<p class="hint">Like NOC or field teams: days, nights and days off that repeat. You set the rotation in the Work tab after setup.</p></div>';
   }
 
   var GRID_TEXT = {
@@ -771,7 +784,7 @@
     var s = planScope();
     if (s === 'today') {
       var k = todayKey();
-      if (!state.overrides[k]) state.overrides[k] = clone(state.templates[today().getDay()]);
+      if (!state.overrides[k]) state.overrides[k] = clone(baseList(k));
       return state.overrides[k];
     }
     return state.templates[s];
@@ -803,7 +816,7 @@
     if (s === 'today' && state.overrides[k]) btns += '<button class="btn ghost" data-act="reset-today">Use the normal ' + DAYS_FULL[t.getDay()] + ' plan</button>';
     var prayNote = '';
     return '<div class="chips">' + chipsHtml + '</div>' +
-      '<div class="plan-head"><h2>' + esc(title) + '</h2><p class="muted">' + esc(hint) + '</p>' + prayNote + '</div>' +
+      '<div class="plan-head"><h2>' + esc(title) + '</h2><p class="muted">' + esc(hint) + '</p>' + prayNote + '</div>' + runHooks('planTop', s) +
       '<section style="margin-top:14px">' + (rows ? '<ol class="blocklist">' + rows + '</ol>' : '<p class="muted">No blocks yet.</p>') +
       '<div class="row-btns">' + btns + '</div></section>';
   }
@@ -1672,6 +1685,7 @@
       if (i >= 0) OB.d.goals.splice(i, 1); else OB.d.goals.push(g);
       renderOb();
     },
+    'ob-shift': function (el) { OB.d.shiftWorker = el.getAttribute('data-v') === '1'; renderOb(); },
     'ob-workday': function (el) {
       var d = +el.getAttribute('data-v'), i = OB.d.workDays.indexOf(d);
       if (i >= 0) OB.d.workDays.splice(i, 1); else OB.d.workDays.push(d);
@@ -2025,7 +2039,7 @@
     save: save, saveSoon: saveSoon, render: render, toast: toast, setTab: setTab, openSheet: openSheet, closeSheet: closeSheet,
     esc: esc, pad: pad, dateKey: dateKey, fromKey: fromKey, today: today, todayKey: todayKey, addDays: addDays, toMin: toMin, minToT: minToT,
     fmt12: fmt12, fmtDur: fmtDur, nowMin: nowMin, shortDate: shortDate, num1: num1, uid: uid, clone: clone, catColor: catColor, byStart: byStart,
-    dayRec: dayRec, peekDay: peekDay, displayList: displayList, blocksForDate: blocksForDate, prayerBlocks: prayerBlocks, accountable: accountable,
+    dayRec: dayRec, peekDay: peekDay, displayList: displayList, baseList: baseList, blocksForDate: blocksForDate, prayerBlocks: prayerBlocks, accountable: accountable,
     hasGoal: hasGoal, weightGoal: weightGoal, latestWeight: latestWeight, totals: totals, activeHabits: activeHabits, reviewOf: reviewOf, REASONS: REASONS,
     LN: LN, enableReminders: enableReminders, ensureChannels: ensureChannels, queueReschedule: queueReschedule, reschedule: reschedule, statTile: statTile, foodKcal: foodKcal,
     acc: acc, ul: ul, dayIni: dayIni, religion: religion, isMuslim: isMuslim, dashTile: dashTile, reportTimeFor: reportTimeFor, armed: armed, isTyping: isTyping, tab: function () { return tab; }, sheetOpen: function () { return sheetOpen; },

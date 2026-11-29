@@ -879,3 +879,24 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
 .wr-gadd input { flex: 1; min-width: 0; }
 .wr-dash { margin-top: 14px; text-align: start; }
 .wr-dash .wr-goals { margin-top: 8px; }
+
+/* ---------------- Shift rotations (shifts.js) ---------------- */
+.sh-k { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; font-size: .78rem; font-weight: 800; border: 0; color: #fff; flex: 0 0 auto; }
+.sh-D { background: var(--c-growth); }
+.sh-E { background: var(--c-family); }
+.sh-N { background: var(--c-work); }
+.sh-O { background: var(--surface-2); color: var(--muted); }
+.sh-today { margin: 8px 0 2px; font-size: 1.15rem; }
+.sh-h { color: var(--muted); font-weight: 700; font-size: .9rem; unicode-bidi: isolate; }
+.sh-strip { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; margin-top: 12px; }
+.sh-d { display: grid; justify-items: center; gap: 3px; font-size: .65rem; font-weight: 700; color: var(--muted); }
+.sh-d .sh-k { width: 100%; max-width: 24px; height: 24px; border-radius: 6px; font-size: .7rem; }
+.sh-d.sh-now .sh-k { box-shadow: 0 0 0 2px var(--accent); }
+.sh-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+.sh-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.sh-legend .sh-k { width: 20px; height: 20px; border-radius: 6px; font-size: .65rem; }
+.sh-cycle { display: flex; flex-wrap: wrap; gap: 6px; }
+.sh-cycle .sh-k { width: 34px; height: 34px; border-radius: 10px; font-size: .9rem; }
+.sh-pm { width: 34px; height: 34px; border-radius: 10px; border: 1px dashed var(--line); background: none; color: var(--fg); font-weight: 800; }
+.sh-presets .chip { text-align: start; }
+.sh-plan-note { margin-top: 8px; }

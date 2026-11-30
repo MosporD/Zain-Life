@@ -72,6 +72,11 @@ const mainMf = rd('android/app/src/main/AndroidManifest.xml');
 for (const w of ['LOCATION', 'ACTIVITY_RECOGNITION', 'ChallengeService', 'android:host="auth"']) assert.ok(!mainMf.includes(w), w + ' in the shared manifest');
 assert.ok(/ACCESS_FINE_LOCATION/.test(rd('brands/zain/android/AndroidManifest.xml')) && /ChallengeService/.test(rd('brands/zain/android/AndroidManifest.xml')));
 assert.ok(!/LifeNative/.test(read(zain, 'challenge.js')) && /StepChallenge/.test(read(zain, 'challenge.js')), 'challenge.js talks to the Zain-only plugin');
+// The shared Android sources (main/) and each brand's own go into that brand's APK: no other-brand text.
+for (const id of B.ids()) {
+  const a = path.join(root, 'android/app/src/');
+  assert.deepStrictEqual(B.leaks(id, ['main/res', 'main/java', 'main/AndroidManifest.xml', 'native'].map(d => d === 'native' ? path.join(root, 'native') : a + d).concat(path.join(root, 'brands', id, 'android'))), [], id + ' Android sources');
+}
 // Light blue personal theme and icon.
 assert.strictEqual(P.iconBackground.toLowerCase(), '#3a9de8');
 assert.ok(/--accent: #0f68bb/.test(read(mine, 'brand/personal/theme.css')));

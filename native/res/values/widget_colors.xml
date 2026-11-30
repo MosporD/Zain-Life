@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home-screen widget colours (Zain Life's purple). A brand can override them in brands/<id>/android/res/values/widget_colors.xml. -->
+<!-- Home-screen widget colours (the default purple). A brand can override them in brands/<id>/android/res/values/widget_colors.xml. -->
 <resources>
     <color name="widget_bg_start">#332A52</color>
     <color name="widget_bg_end">#251F3B</color>

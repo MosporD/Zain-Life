@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MyLifePlanner home-screen widget: light blue. Overrides native/res/values/widget_colors.xml. -->
+<resources>
+    <color name="widget_bg_start">#1D5A93</color>
+    <color name="widget_bg_end">#143F69</color>
+    <color name="widget_btn_start">#4CB0F2</color>
+    <color name="widget_btn_end">#1F78D4</color>
+    <color name="widget_label">#9FD6FF</color>
+    <color name="widget_title">#F2F9FF</color>
+    <color name="widget_sub">#BFDDF5</color>
+    <color name="widget_line">#DDF0FF</color>
+</resources>

@@ -208,7 +208,7 @@
     var light = state.settings.theme === 'light';
     document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
     var m = document.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', light ? '#dfe9ff' : '#120d2b');
+    if (m) m.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || (light ? '#dfe9ff' : '#120d2b'));   // the brand's background
     document.body.classList.toggle('noglass', state.settings.glass === false);
   }
 
@@ -403,6 +403,10 @@
   }
   function obDays() {
     var d = OB.d;
+    var shiftHint = 'Like nurses or security teams: days, nights and days off that repeat. You set the rotation in the Work tab after setup.';
+    // @brand zain
+    shiftHint = 'Like NOC or field teams: days, nights and days off that repeat. You set the rotation in the Work tab after setup.';
+    // @brand end
     return '<p class="ob-step">Your week</p><h2>Which days do you work?</h2>' +
       '<p class="lead">The other days are treated as your weekend. Leave them all off if you don’t work right now.</p>' +
       '<div class="q"><div class="choice">' + DAYS_FULL.map(function (n, i) {
@@ -412,7 +416,7 @@
       '<div class="q"><span class="flabel">Do you work in shifts?</span><div class="choice">' +
       '<button type="button" class="chip' + (d.shiftWorker ? '' : ' on') + '" data-act="ob-shift" data-v="0" aria-pressed="' + !d.shiftWorker + '">No</button>' +
       '<button type="button" class="chip' + (d.shiftWorker ? ' on' : '') + '" data-act="ob-shift" data-v="1" aria-pressed="' + !!d.shiftWorker + '">Yes, on a rotation</button></div>' +
-      '<p class="hint">Like NOC or field teams: days, nights and days off that repeat. You set the rotation in the Work tab after setup.</p></div>';
+      '<p class="hint">' + shiftHint + '</p></div>';
   }
 
   var GRID_TEXT = {

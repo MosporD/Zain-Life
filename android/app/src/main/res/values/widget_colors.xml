@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget colours (the default purple). A brand can override them in brands/<id>/android/res/values/widget_colors.xml. -->
+<resources>
+    <color name="widget_bg_start">#332A52</color>
+    <color name="widget_bg_end">#251F3B</color>
+    <color name="widget_btn_start">#7457F0</color>
+    <color name="widget_btn_end">#5560E6</color>
+    <color name="widget_label">#B3A4FF</color>
+    <color name="widget_title">#F3F0FF</color>
+    <color name="widget_sub">#BDB5E2</color>
+    <color name="widget_line">#E4DFFF</color>
+</resources>

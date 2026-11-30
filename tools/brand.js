@@ -10,11 +10,21 @@
 //                                           capacitor.config.json and the Android flavor folder
 //   node tools/brand.js check [id]          build each brand into a temp folder and check for leaks
 //
-// Leak check: a brand's "marks" (e.g. "zain", "زين" and the swirl logo's path) must not appear
-// anywhere in another brand's app. If a new screen says "Zain HR", the personal build stops and
-// names the file and line, so nothing Zain-only slips into the personal app by accident.
+// Brand-only lines in shared files: wrap them in
+//     // @brand zain          (or /* @brand zain */, <!-- @brand zain -->; several ids: @brand zain,other)
+//     ...lines...
+//     // @brand end
+// and other brands' apps leave them out. The listed brands get the lines as they are.
+//
+// Leak check, on everything that goes into a brand's app:
+//   - another brand's "marks" (e.g. "zain", "زين" and the swirl logo's path) must not appear;
+//   - the brand's own "forbid" words must not appear (MyLifePlanner: Microsoft sign-in, the company step
+//     challenge, GPS, HR...). The name swap turns "Zain" into the brand's name, so a Zain-only sentence
+//     would otherwise slip through looking harmless; these words catch it;
+//   - no file may be byte-for-byte one of another brand's assets (brands/<id>/, www/brand/<id>/).
+// If a new screen says "Zain HR", the personal build stops and names the file and line.
 'use strict';
-const fs = require('fs'), path = require('path'), os = require('os');
+const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
 const WWW = path.join(ROOT, 'www');
@@ -70,6 +80,27 @@ function brandJs(b) {
     "document.documentElement.setAttribute('data-brand', window.BRAND.id);\n";
 }
 
+// Drops the lines between "@brand <ids>" and "@brand end" when brand id is not one of <ids>.
+const REGION = /^\s*(?:\/\/|\/\*|<!--)\s*@brand\s+([\w-]+(?:\s*,\s*[\w-]+)*)\s*(?:\*\/|-->)?\s*$/;
+function regions(text, id, rel) {
+  if (!text.includes('@brand')) return text;
+  const out = []; let keep = true, open = 0;
+  text.split('\n').forEach((line, i) => {
+    const m = REGION.exec(line.replace(/\r$/, ''));
+    if (m && m[1] === 'end') {
+      if (!open) throw new Error(`${rel}:${i + 1}: "@brand end" without "@brand <id>"`);
+      open = 0; if (keep) out.push(line); keep = true; return;
+    }
+    if (m) {
+      if (open) throw new Error(`${rel}:${i + 1}: "@brand" inside another @brand block (line ${open})`);
+      open = i + 1; keep = m[1].split(/\s*,\s*/).includes(id);
+    }
+    if (keep) out.push(line);
+  });
+  if (open) throw new Error(`${rel}:${open}: "@brand" block has no "@brand end"`);
+  return out.join('\n');
+}
+
 // One www/ file for brand b: new text, or null when the brand leaves the file out.
 function transformFile(rel, buf, b, src) {
   rel = rel.split(path.sep).join('/');
@@ -79,7 +110,7 @@ function transformFile(rel, buf, b, src) {
   if (m && m[1] !== b.id) return null;                       // other brands' logos and colours
   if (rel === 'brand.js') return Buffer.from(brandJs(b));
   if (!TEXT.test(rel)) return buf;
-  let t = buf.toString('utf8');
+  let t = regions(buf.toString('utf8'), b.id, rel);
   if (/\.html$/i.test(rel)) {
     for (const f of drop) t = t.replace(new RegExp(`[ \\t]*<script src="${escRe(f)}"></script>\\r?\\n?`, 'g'), '');
   }
@@ -108,15 +139,32 @@ function buildWeb(id, outDir) {
   return n;
 }
 
-// Every place a mark of another brand shows up in the given files/folders.
+const sha = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex');
+// Words a brand's app must not contain. ALL-CAPS words ("HR", "GPS") match only in capitals, so CSS
+// classes like "hr-row" don't count; other words match in any case. Whole words only.
+function forbidRe(w) {
+  if (isAr(w)) return wordRe(w, '');
+  const caps = /^[A-Z0-9_]+$/.test(w);
+  return new RegExp(`(?<![A-Za-z0-9_])${escRe(w)}(?![A-Za-z0-9_])`, caps ? '' : 'i');
+}
+// Every place another brand shows up in the given files/folders: its marks, this brand's forbidden
+// words, or a copy of one of its asset files (logo, icon, splash...).
 function leaks(id, roots) {
   const others = ids().filter(x => x !== id).map(load);
-  const res = others.flatMap(o => (o.marks || []).map(mk => ({ mk, re: isAr(mk) ? wordRe(mk, '') : new RegExp(escRe(mk), 'i') })));
+  const res = others.flatMap(o => (o.marks || []).map(mk => ({ mk, re: isAr(mk) ? wordRe(mk, '') : new RegExp(escRe(mk), 'i') })))
+    .concat((load(id).forbid || []).map(mk => ({ mk, re: forbidRe(mk) })));
+  const assets = new Map();
+  for (const o of others) for (const dir of [path.join(BRANDS, o.id), path.join(WWW, 'brand', o.id)]) {
+    if (fs.existsSync(dir)) for (const rel of walk(dir)) if (!/brand\.json$/.test(rel) && fs.statSync(path.join(dir, rel)).size) assets.set(sha(path.join(dir, rel)), `${o.id} asset ${rel.split(path.sep).join('/')}`);
+  }
   const found = [];
   for (const r of roots) {
     if (!fs.existsSync(r)) continue;
     const files = fs.statSync(r).isDirectory() ? walk(r).map(f => path.join(r, f)) : [r];
     for (const f of files) {
+      if (path.basename(f) === 'brand.json') continue;          // lists the marks and forbidden words themselves
+      const twin = fs.statSync(f).size && assets.get(sha(f));
+      if (twin) found.push(`${path.relative(ROOT, f)}  is a copy of the ${twin}`);
       if (!TEXT.test(f) && !/\.(java|kt|gradle|properties)$/i.test(f)) continue;
       fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
         for (const { mk, re } of res) if (re.test(line)) found.push(`${path.relative(ROOT, f)}:${i + 1}  "${mk}"  ${line.trim().slice(0, 120)}`);
@@ -129,8 +177,8 @@ function report(id, found) {
   if (!found.length) return true;
   console.error(`\nThe ${load(id).name} app still has text from another brand (${found.length} place(s)):`);
   found.slice(0, 40).forEach(l => console.error('  ' + l));
-  console.error('\nUse the brand name (it is swapped in automatically), or give the feature a "features" switch /' +
-    ' "drop" entry in brands/<id>/brand.json so it stays in its own brand.');
+  console.error('\nUse the brand name (it is swapped in automatically), wrap brand-only lines in "@brand <id>" /' +
+    ' "@brand end", or give the feature a "features" switch / "drop" entry in brands/<id>/brand.json.');
   return false;
 }
 
@@ -195,7 +243,7 @@ function check(only) {
   return ok;
 }
 
-module.exports = { ids, load, source, transformFile, buildWeb, leaks, brandJs, writeFlavor };
+module.exports = { ids, load, source, transformFile, buildWeb, leaks, brandJs, writeFlavor, regions };
 
 if (require.main === module) {
   const [cmd, id, out] = process.argv.slice(2);

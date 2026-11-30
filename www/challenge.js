@@ -32,7 +32,7 @@
 
   function NP() {
     var C = window.Capacitor;
-    return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.LifeNative ? C.Plugins.LifeNative : null;
+    return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.StepChallenge ? C.Plugins.StepChallenge : null;   // ChallengePlugin.java (zain flavor)
   }
   function sec(title, body) { return '<section><div class="sec-h"><h2>' + title + '</h2></div>' + body + '</section>'; }
   function rerender() { if (!L.inSetup() && !L.sheetOpen() && !L.isTyping() && L.tab() === 'health') L.render(); }

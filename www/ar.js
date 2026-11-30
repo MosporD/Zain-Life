@@ -475,13 +475,14 @@ window.AR_DICT = {
   'Erase everything?': 'مسح كل شيء؟', 'Erase everything': 'مسح كل شيء',
   'This deletes your plan, tasks, time log, weights, money and history from this phone, then runs setup again. It can’t be undone.': 'سيحذف هذا خطتك ومهامك وسجل الوقت والأوزان والمال والسجل من هذا الهاتف، ثم يعيد الإعداد. لا يمكن التراجع عن ذلك.',
   'Backup files you saved stay where they are.': 'ملفات النسخ الاحتياطي التي حفظتها تبقى في مكانها.',
+  'Allow': 'السماح',
+  // @brand zain
   // ---------- step challenge ----------
   'Step challenge': 'تحدي الخطوات',
   'Join a company step challenge': 'انضم إلى تحدي خطوات الشركة',
   'Start the check': 'ابدأ التحقق',
   'Stop the check': 'أوقف التحقق',
   'Save report': 'احفظ التقرير',
-  'Allow': 'السماح',
   'Challenge name': 'اسم التحدي',
   'Last day': 'اليوم الأخير',
   'e.g. Zain Steps November': 'مثلاً: خطوات زين تشرين الثاني',
@@ -517,6 +518,7 @@ window.AR_DICT = {
   'Could not ask for permission': 'تعذّر طلب الإذن',
   'Could not start:': 'تعذّر البدء:',
   'Could not save the report:': 'تعذّر حفظ التقرير:',
+  // @brand end
   'km': 'كم',
   'Main sections': 'الأقسام الرئيسية',
   // ---------- setup goals, Today, mood ----------
@@ -588,13 +590,14 @@ window.AR_DICT = {
   'Glass blur': 'تأثير الزجاج',
   'Turn off if scrolling feels slow on your phone': 'أوقفه إذا كان التمرير بطيئًا على هاتفك',
   '+1 L': '+1 لتر', '+0.5 L': '+0.5 لتر', '+0.25 L': '+0.25 لتر', '−1 L': '−1 لتر', '−0.5 L': '−0.5 لتر', '−0.25 L': '−0.25 لتر',
+  'Works in the installed app.': 'يعمل في التطبيق المثبّت.',
+  // @brand zain
   'Microsoft account': 'حساب مايكروسوفت', 'Sign in with Microsoft': 'تسجيل الدخول عبر مايكروسوفت', 'Signing in…': 'جارٍ تسجيل الدخول…',
   'Sign out': 'تسجيل الخروج', 'Tap again to sign out': 'اضغط مرة أخرى لتسجيل الخروج', 'Signed in': 'تم تسجيل الدخول', 'Signed out': 'تم تسجيل الخروج',
   'Not signed in': 'غير مسجّل الدخول', 'Optional': 'اختياري', 'Manage': 'إدارة', 'Sign in': 'تسجيل الدخول',
   'Personal account': 'حساب شخصي', 'Work or school account': 'حساب عمل أو مدرسة',
   '. Only your name and email are kept on this phone.': '. يُحفظ اسمك وبريدك الإلكتروني فقط على هذا الهاتف.',
   'Optional. Sign in with your Zain or personal Microsoft account. Zain Life keeps working without it.': 'اختياري. سجّل الدخول بحساب زين أو بحساب مايكروسوفت الشخصي. يبقى Zain Life يعمل بدونه.',
-  'Works in the installed app.': 'يعمل في التطبيق المثبّت.',
   'Microsoft sign-in works in the installed app.': 'تسجيل الدخول عبر مايكروسوفت يعمل في التطبيق المثبّت.',
   'Microsoft sign-in is not set up in this build yet.': 'تسجيل الدخول عبر مايكروسوفت غير مُعدّ في هذه النسخة بعد.',
   'Could not open Microsoft sign-in': 'تعذّر فتح صفحة تسجيل الدخول عبر مايكروسوفت',
@@ -604,6 +607,7 @@ window.AR_DICT = {
   'The redirect URI is not set on the app registration.': 'عنوان إعادة التوجيه غير مضاف في تسجيل التطبيق.',
   'Microsoft sign-in failed': 'فشل تسجيل الدخول عبر مايكروسوفت', 'Microsoft sign-in failed.': 'فشل تسجيل الدخول عبر مايكروسوفت.', 'No connection to Microsoft': 'لا يوجد اتصال بمايكروسوفت',
   'No browser on this phone': 'لا يوجد متصفح على هذا الهاتف',
+  // @brand end
   'Music': 'الموسيقى', 'Music for your plan': 'موسيقى لخطتك', 'Focus & study': 'التركيز والدراسة', 'Wind down & calm': 'الاسترخاء والهدوء',
   'Play workout music': 'شغّل موسيقى التمرين', 'Play focus music': 'شغّل موسيقى التركيز', 'Play calm music': 'شغّل موسيقى هادئة', 'Play commute music': 'شغّل موسيقى الطريق',
   'Add a workout playlist': 'أضف قائمة تشغيل للتمرين', 'Add a focus playlist': 'أضف قائمة تشغيل للتركيز', 'Add a calm playlist': 'أضف قائمة تشغيل هادئة', 'Add a commute playlist': 'أضف قائمة تشغيل للطريق',

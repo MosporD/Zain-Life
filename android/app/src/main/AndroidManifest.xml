@@ -22,13 +22,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="${applicationId}" android:host="auth" />
-            </intent-filter>
-
         </activity>
 
         <provider
@@ -58,11 +51,11 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/planner_widget_info" />
         </receiver>
-        <service android:name=".ChallengeService" android:exported="false" android:foregroundServiceType="location" />
         <receiver android:name=".FocusGuard" android:exported="false" />
     </application>
 
-    <!-- Permissions -->
+    <!-- Permissions every brand needs. Brand-only ones are in brands/<id>/android/AndroidManifest.xml,
+         merged over this file. -->
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
@@ -71,13 +64,5 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
-    <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 </manifest>

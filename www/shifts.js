@@ -1,4 +1,4 @@
-/* Zain Life — shift rotations for people who don't work the same days every week (NOC, field teams).
+/* Zain Life — shift rotations for people who don't work the same days every week (control rooms, nurses, field teams).
    A rotation is a repeating cycle of day, evening and night shifts and days off, like
    "2 days, 2 nights, 4 off". Each date's plan comes from the cycle instead of the weekday: the
    planner builds a plan for each kind of day from the person's own goals and ideal days, with the
@@ -149,7 +149,11 @@
   H.settings.push(function (group) {
     if (group !== 'work' || !L.st().profile) return '';
     var c = cfg(), w = worker();
-    return '<section><h2>Shifts</h2><div class="card"><label class="setrow"><span><span class="st">I work in shifts</span><br><span class="sd">Days, nights and days off that repeat, like NOC or field teams</span></span>' +
+    var LIKE = 'Days, nights and days off that repeat, like nurses or security teams';
+    // @brand zain
+    LIKE = 'Days, nights and days off that repeat, like NOC or field teams';
+    // @brand end
+    return '<section><h2>Shifts</h2><div class="card"><label class="setrow"><span><span class="st">I work in shifts</span><br><span class="sd">' + LIKE + '</span></span>' +
       '<span class="switch"><input type="checkbox" id="sh-worker"' + (w ? ' checked' : '') + '><span></span></span></label>' +
       (w ? '<div class="setrow"><span><span class="st">Shift rotation</span><br><span class="sd">' +
         (c ? esc((presetOf(c) || { name: 'Your own rotation' }).name) + ' · ' + 'Today: ' + KINDS[kindOf(c, todayKey())] : 'Not set yet') + '</span></span>' +
@@ -279,9 +283,14 @@
   var AR = {
     'Day shift': 'وردية نهارية', 'Evening shift': 'وردية مسائية', 'Night shift': 'وردية ليلية', 'Day off': 'يوم راحة',
     'Nap before your shift': 'قيلولة قبل ورديتك', 'I work in shifts': 'أعمل بنظام الورديات', 'Not set yet': 'لم يُحدَّد بعد',
+    // @brand zain
     'Days, nights and days off that repeat, like NOC or field teams': 'أيام وليالٍ وأيام راحة تتكرر، مثل فرق مركز الشبكة أو الفرق الميدانية',
+    'Like NOC or field teams: days, nights and days off that repeat. You set the rotation in the Work tab after setup.': 'مثل فرق مركز الشبكة أو الفرق الميدانية: أيام وليالٍ وأيام راحة تتكرر. تحدّد التناوب من تبويب العمل بعد الإعداد.',
+    // @brand end
+    'Days, nights and days off that repeat, like nurses or security teams': 'أيام وليالٍ وأيام راحة تتكرر، مثل فرق التمريض أو الأمن',
+    'Like nurses or security teams: days, nights and days off that repeat. You set the rotation in the Work tab after setup.': 'مثل فرق التمريض أو الأمن: أيام وليالٍ وأيام راحة تتكرر. تحدّد التناوب من تبويب العمل بعد الإعداد.',
     'Set up your shift rotation': 'أعدّ تناوب ورديّاتك', 'Do you work in shifts?': 'هل تعمل بنظام الورديات؟', 'Yes, on a rotation': 'نعم، بنظام تناوب',
-    'Like NOC or field teams: days, nights and days off that repeat. You set the rotation in the Work tab after setup.': 'مثل فرق مركز الشبكة أو الفرق الميدانية: أيام وليالٍ وأيام راحة تتكرر. تحدّد التناوب من تبويب العمل بعد الإعداد.', 'day off': 'يوم راحة', 'Shift': 'الوردية',
+    'day off': 'يوم راحة', 'Shift': 'الوردية',
     'Shift rotation': 'تناوب الورديات', 'Shifts': 'الورديات', 'Your own rotation': 'تناوبك الخاص', 'Tomorrow:': 'غدًا:', 'Today:': 'اليوم:',
     'Work in shifts? Set your rotation, like 2 days, 2 nights, 4 off, and your plan follows it day by day.': 'تعمل بنظام الورديات؟ حدّد تناوبك، مثل يومين نهارًا ويومين ليلًا و4 أيام راحة، وستتبعه خطتك يومًا بيوم.',
     'Set up a rotation': 'أعدّ التناوب', 'Change rotation': 'غيّر التناوب', 'Set up': 'إعداد',

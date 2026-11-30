@@ -906,6 +906,28 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
    (2px ring + soft shadow) on the first chip and on top. Give the row room and pull it back. */
 .chips:not(.wrap) { padding: 5px 6px 8px; margin-left: -6px; margin-right: -6px; scroll-padding-inline: 6px; }
 .setgroups.chips { padding-top: 5px; }
+
+/* ---------- music.js: playlist links ---------- */
+.mu-ic { width: 14px; height: 14px; fill: currentColor; flex: 0 0 auto; }
+.mu-play { display: inline-flex; align-items: center; gap: 8px; }
+.mu-play .mu-ic { width: 16px; height: 16px; }
+.mu-tl { display: inline-flex; align-items: center; gap: 5px; }
+.mu-now { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 2px 0 12px; }
+.mu-add { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.mu-row { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.mu-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.mu-top .st { font-weight: 700; }
+.mu-top .sd { color: var(--muted); font-size: .8rem; }
+.mu-in { width: 100%; margin-top: 10px; border-radius: 12px; padding: 11px 12px; font: 500 .92rem var(--font); color: var(--fg);
+  background: rgba(255, 255, 255, .10); border: 1px solid var(--lg-edge); box-shadow: var(--neu-in); text-align: left; }
+:root[data-theme="light"] .mu-in { background: rgba(255, 255, 255, .55); }
+.mu-in:focus { box-shadow: var(--neu-in), var(--ring); outline: none; }
+.mu-in::placeholder { color: var(--muted); }
+.mu-st { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.mu-btns { display: flex; gap: 6px; }
+.mu-how { margin: 0; padding-inline-start: 20px; line-height: 1.7; font-size: .92rem; }
+[dir=rtl] .mu-in::placeholder { text-align: right; }
+
 /* ---------------- Meeting clashes (reschedule.js) ---------------- */
 .rs-card { margin-top: 14px; text-align: start; border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
 .rs-card .loglist { margin-top: 6px; }

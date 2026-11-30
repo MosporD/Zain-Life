@@ -1,6 +1,7 @@
 package com.personal.lifeplanner;
 
 import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -25,7 +26,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONArray;
 
-/** JavaScript bridge: window.Capacitor.Plugins.LifeNative (backup files, widget, Health Connect, calendar, step challenge, focus guard). */
+/** JavaScript bridge: window.Capacitor.Plugins.LifeNative (backup files, widget, Health Connect, calendar, step challenge, focus guard, playlist links). */
 @CapacitorPlugin(
     name = "LifeNative",
     permissions = {
@@ -229,6 +230,25 @@ public class LifeNativePlugin extends Plugin {
         r.put("dndOn", FocusGuard.dndOurs(getContext()));
         r.put("pinned", FocusGuard.pinned(getActivity()));
         call.resolve(r);
+    }
+
+    /** {url}: opens a playlist link in the app that owns it (YouTube Music, Spotify, Anghami…), else the browser. */
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        String url = call.getString("url", "");
+        String low = url == null ? "" : url.toLowerCase(java.util.Locale.ROOT);
+        if (!(low.startsWith("https://") || low.startsWith("http://") || low.startsWith("spotify:"))) { call.reject("Not a link"); return; }
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (ActivityNotFoundException e) {
+            call.reject("No app can open this link");
+        } catch (Exception e) {
+            call.reject("Could not open the link");
+        }
     }
 
     /** Opens Android's "Do Not Disturb access" list, where the person switches this app on (once). */

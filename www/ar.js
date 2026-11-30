@@ -603,5 +603,17 @@ window.AR_DICT = {
   'The app ID in ms-config.js is not found. Check the client ID.': 'لم يُعثر على معرّف التطبيق في ms-config.js. تحقّق من معرّف العميل.',
   'The redirect URI is not set on the app registration.': 'عنوان إعادة التوجيه غير مضاف في تسجيل التطبيق.',
   'Microsoft sign-in failed': 'فشل تسجيل الدخول عبر مايكروسوفت', 'Microsoft sign-in failed.': 'فشل تسجيل الدخول عبر مايكروسوفت.', 'No connection to Microsoft': 'لا يوجد اتصال بمايكروسوفت',
-  'No browser on this phone': 'لا يوجد متصفح على هذا الهاتف'
+  'No browser on this phone': 'لا يوجد متصفح على هذا الهاتف',
+  'Music': 'الموسيقى', 'Music for your plan': 'موسيقى لخطتك', 'Focus & study': 'التركيز والدراسة', 'Wind down & calm': 'الاسترخاء والهدوء',
+  'Play workout music': 'شغّل موسيقى التمرين', 'Play focus music': 'شغّل موسيقى التركيز', 'Play calm music': 'شغّل موسيقى هادئة', 'Play commute music': 'شغّل موسيقى الطريق',
+  'Add a workout playlist': 'أضف قائمة تشغيل للتمرين', 'Add a focus playlist': 'أضف قائمة تشغيل للتركيز', 'Add a calm playlist': 'أضف قائمة تشغيل هادئة', 'Add a commute playlist': 'أضف قائمة تشغيل للطريق',
+  'Training, walks and exercise': 'التدريب والمشي والرياضة', 'Study, courses, reading and focus sessions': 'الدراسة والدورات والقراءة وجلسات التركيز',
+  'Winding down before sleep, meditation and breathing': 'الاسترخاء قبل النوم والتأمل والتنفس', 'The drive to and from work': 'الطريق من وإلى العمل',
+  'Paste a playlist link': 'الصق رابط قائمة التشغيل', 'Opens in': 'يفتح في', 'opens in': 'يفتح في', 'Play': 'تشغيل', 'Test': 'تجربة',
+  'Paste a playlist link for each kind of block. Those blocks get a play button that opens the playlist in your music app.': 'الصق رابط قائمة تشغيل لكل نوع من الفترات. يظهر على هذه الفترات زر تشغيل يفتح القائمة في تطبيق الموسيقى لديك.',
+  'How to get a link': 'كيف تحصل على الرابط', 'Open the playlist in YouTube Music, Spotify or Anghami.': 'افتح قائمة التشغيل في يوتيوب ميوزك أو سبوتيفاي أو أنغامي.',
+  'Tap Share, then Copy link.': 'اضغط «مشاركة»، ثم «نسخ الرابط».', 'Paste it in the box above.': 'الصقه في الخانة أعلاه.',
+  'The playlist opens in the app you use, or in the browser if it is not on your phone. Zain Life only opens your music app. It does not play or store any music.': 'تُفتح القائمة في التطبيق الذي تستخدمه، أو في المتصفح إن لم يكن على هاتفك. يفتح Zain Life تطبيق الموسيقى فقط، ولا يشغّل أو يحفظ أي موسيقى.',
+  'That does not look like a link': 'لا يبدو هذا رابطًا', 'No app on this phone can open this link': 'لا يوجد تطبيق على هذا الهاتف يفتح هذا الرابط',
+  'Could not open the playlist': 'تعذّر فتح قائمة التشغيل'
 };

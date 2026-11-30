@@ -6,5 +6,5 @@
     <string name="package_name">com.mylifeplanner.app</string>
     <string name="custom_url_scheme">com.mylifeplanner.app</string>
     <string name="brand_folder">MyLifePlanner</string>
-    <color name="ic_launcher_background">#0f5f56</color>
+    <color name="ic_launcher_background">#3a9de8</color>
 </resources>

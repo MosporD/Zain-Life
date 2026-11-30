@@ -3,6 +3,7 @@ package com.personal.lifeplanner;
 import android.os.Bundle;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.Plugin;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -10,7 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(UsageWatchPlugin.class);   // app-local plugins: must be registered before super.onCreate
         registerPlugin(LifeNativePlugin.class);
         registerPlugin(LabelScanPlugin.class);  // nutrition label scanning
-        registerPlugin(MsAuthPlugin.class);
+        for (Class<? extends Plugin> p : BrandPlugins.LIST) registerPlugin(p);   // this brand's own plugins (brands/<id>/android/java)
         super.onCreate(savedInstanceState);
         // Back button: the app closes the menu or sheet, or returns to the Dashboard; only on the Dashboard does it leave.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {

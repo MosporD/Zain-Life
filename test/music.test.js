@@ -2,8 +2,10 @@
 // plan blocks get which kind of music. Run: node test/music.test.js
 const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
 const noop = () => {};
-const win = { LP: { esc: s => s, ACTIONS: {}, HOOKS: { nowExtra: [], timeline: [], settings: [] }, toMin: noop, st: () => ({}) } };
-const ctx = vm.createContext({ window: win, document: { addEventListener: noop }, console });
+const state = {};
+let n = 0;
+const win = { LP: { esc: s => s, ACTIONS: {}, HOOKS: { nowExtra: [], timeline: [], settings: [], resume: [] }, TABS: {}, toMin: noop, st: () => state, uid: () => 'id' + (++n) } };
+const ctx = vm.createContext({ window: win, document: { addEventListener: noop, readyState: 'loading', getElementById: () => null }, console });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'www', 'music.js'), 'utf8'), ctx);
 const M = win.LPMusic;
 
@@ -43,4 +45,26 @@ assert.strictEqual(k('Quran · 15 min', 'faith'), '');
 assert.strictEqual(k('Dhuhr', 'faith', { prayer: true }), '');
 assert.strictEqual(k('Free time', 'rest'), '');
 assert.strictEqual(k('تمرين', 'health'), 'workout');
+
+// pasted share text also gives the playlist a name
+assert.strictEqual(M.nameFrom('Listen to Gym Mix on Anghami https://play.anghami.com/playlist/123456'), 'Gym Mix');
+assert.strictEqual(M.nameFrom('https://open.spotify.com/playlist/x'), '');
+
+// a song opens as a YouTube Music search
+assert.strictEqual(M.ytm('Amr Diab  Tamally Maak'), 'https://music.youtube.com/search?q=Amr%20Diab%20Tamally%20Maak');
+
+// one link per kind (older builds) becomes a list of playlists; later ones are kept
+state.music = { links: { workout: 'https://open.spotify.com/playlist/a', focus: '' }, lists: { workout: [{ id: 'x', url: 'https://music.youtube.com/playlist?list=PL2', name: 'Run' }] } };
+M.migrate();
+assert.strictEqual(state.music.links, undefined);
+assert.strictEqual(JSON.stringify(M.lists('workout').map(p => p.url)), JSON.stringify(['https://open.spotify.com/playlist/a', 'https://music.youtube.com/playlist?list=PL2']));
+assert.strictEqual(M.link('workout'), 'https://open.spotify.com/playlist/a');
+assert.strictEqual(M.lists('focus').length, 0);
+assert.strictEqual(M.link('focus'), '');
+M.migrate();      // running again does not add duplicates
+assert.strictEqual(M.lists('workout').length, 2);
+
+// Deezer chart replies
+assert.strictEqual(JSON.stringify(M.songsOf([{ title: 'Song (Remix)', title_short: 'Song', artist: { name: 'Singer' } }, { title: '' }])), JSON.stringify([{ t: 'Song', a: 'Singer' }]));
+assert.strictEqual(JSON.stringify(M.artistsOf([{ id: 27, name: 'Daft Punk' }, { id: 0, name: 'x' }])), JSON.stringify([{ id: 27, n: 'Daft Punk' }]));
 console.log('music: all tests passed');

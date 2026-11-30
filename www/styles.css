@@ -918,16 +918,45 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
 .mu-tl { display: inline-flex; align-items: center; gap: 5px; }
 .mu-now { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 2px 0 12px; }
 .mu-add { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-.mu-row { padding: 14px 0; border-bottom: 1px solid var(--line); }
-.mu-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.mu-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .mu-top .st { font-weight: 700; }
 .mu-top .sd { color: var(--muted); font-size: .8rem; }
-.mu-in { width: 100%; margin-top: 10px; border-radius: 12px; padding: 11px 12px; font: 500 .92rem var(--font); color: var(--fg);
+.mu-in { width: 100%; margin-top: 8px; border-radius: 12px; padding: 11px 12px; font: 500 .92rem var(--font); color: var(--fg);
   background: rgba(255, 255, 255, .10); border: 1px solid var(--lg-edge); box-shadow: var(--neu-in); text-align: left; }
 :root[data-theme="light"] .mu-in { background: rgba(255, 255, 255, .55); }
 .mu-in:focus { box-shadow: var(--neu-in), var(--ring); outline: none; }
 .mu-in::placeholder { color: var(--muted); }
-.mu-st { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+[dir=rtl] .mu-in.notr:not([dir]) { text-align: right; }
+.mu-lead { margin: -2px 2px 10px; }
+.mu-cat { margin-bottom: 10px; }
+.mu-pls { margin-top: 8px; }
+.mu-pl { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.mu-pl:first-child { border-top: 0; }
+.mu-pl-main, .mu-pi, .mu-song { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; padding: 8px 4px; background: none; border: 0;
+  color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: 10px; }
+.mu-pl-main:active, .mu-pi:active, .mu-song:active { background: rgba(127, 127, 127, .12); }
+.mu-pl-main > span, .mu-pi > span, .mu-tx { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.mu-pl-main b, .mu-pi b, .mu-tx b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.mu-tx .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-pl-main .mu-ic, .mu-pi .mu-ic { width: 30px; height: 30px; padding: 8px; border-radius: 50%; background: var(--accent-soft); fill: var(--accent); flex: 0 0 auto; }
+.mu-addpl { display: inline-block; margin-top: 8px; }
+.mu-pick { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
+.mu-genres { margin: 0 0 12px; }
+.mu-genres .chip { flex: 0 0 auto; }
+.mu-status { margin: -4px 2px 10px; }
+.mu-status .linkbtn { margin-inline-start: 6px; }
+.mu-list { padding-top: 6px; padding-bottom: 6px; }
+.mu-list > .mu-song + .mu-song, .mu-art + .mu-art { border-top: 1px solid var(--line); }
+.mu-n { width: 22px; flex: 0 0 auto; text-align: center; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mu-yt, .mu-chev { width: 20px; height: 20px; color: var(--muted); fill: currentColor; }
+.mu-art.on .mu-chev { transform: rotate(180deg); }
+.mu-top10 { margin: 0 0 8px 34px; padding-inline-start: 8px; border-inline-start: 2px solid var(--line); }
+[dir=rtl] .mu-top10 { margin: 0 34px 8px 0; }
+.mu-top10 .mu-song { padding: 6px 4px; }
+.mu-list .mu-song, .mu-top10 .mu-song, .mu-pi { width: 100%; }
+.mu-empty { text-align: center; }
+.mu-empty .row-btns { justify-content: center; }
+.mu-credit { text-align: center; margin: 14px 8px 4px; }
 .mu-btns { display: flex; gap: 6px; }
 .mu-how { margin: 0; padding-inline-start: 20px; line-height: 1.7; font-size: .92rem; }
 [dir=rtl] .mu-in::placeholder { text-align: right; }

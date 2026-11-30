@@ -759,6 +759,9 @@ body::before { content: ""; position: fixed; inset: -10%; z-index: -1; backgroun
 .card, .dtile, .tl, .bl, .goal-card, .notebox p, details.acc, .qk-list li, .qk-one { background: var(--lg-tint), var(--lg-fill); }
 .topbar { border-radius: 0 0 26px 26px; border-top: 0; }
 .sheet { border-radius: 28px 28px 0 0; border-bottom: 0; }
+/* Pop-up sheets are solid: the same frosted colours, laid over the page colour, so the screen behind does not show
+   through (Malek found see-through sheets confusing). No live blur needed under a solid panel either. */
+.sheet { background: var(--lg-tint), var(--lg-fill-hi), var(--lg-base); -webkit-backdrop-filter: none; backdrop-filter: none; }
 #drawer { border-radius: 0 28px 28px 0; }
 [dir=rtl] #drawer { border-radius: 28px 0 0 28px; }
 /* Side menu: no live blur. A blurred panel that slides has to re-blur the whole screen behind it on every frame,

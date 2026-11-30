@@ -152,6 +152,7 @@
   function peekDay(k) { return state.days[k] || { done: {}, habits: {}, screen: null, urges: 0, note: '' }; }
   function religion() { return (state.profile && state.profile.religion) || 'other'; }
   function isMuslim() { return religion() === 'muslim'; }
+  function goalNames() { var P = state.profile; return P && P.goals ? P.goals.map(function (g) { return GOALS[g] ? GOALS[g].t : g; }) : []; }
   function hasGoal(g) { return !!(state.profile && state.profile.goals && state.profile.goals.indexOf(g) >= 0); }
   function weightGoal() { return hasGoal('weight') && state.profile.weightQ ? state.profile.weightQ : null; }
   function activeHabits() {
@@ -1484,15 +1485,9 @@
   var setGroup = 'general';
   function renderSettings() {
     var st = state.settings, native = !!LN(), P = state.profile;
-    var goals = P && P.goals ? P.goals.map(function (g) { return GOALS[g] ? GOALS[g].t : g; }).join(', ') : '';
     var cityOpts = Object.keys(PrayerTimes.CITIES).map(function (k) { return '<option value="' + k + '"' + (st.city === k ? ' selected' : '') + '>' + PrayerTimes.CITIES[k].name + '</option>'; }).join('');
-    var profile = P && P.name ? '<div class="card"><b style="font-size:1.05rem">' + esc(P.name) + '</b><p class="muted small" style="margin-top:2px">' +
-      esc(P.age + ' · ' + P.height + ' cm · ' + P.weight + ' kg at setup') + '</p>' + (goals ? '<p class="small" style="margin-top:6px">Goals: ' + esc(goals) + '</p>' : '') +
-      '<div class="setrow"><span class="st">Religion</span><span class="chips">' + [['muslim', 'Muslim'], ['christian', 'Christian'], ['other', 'Other']].map(function (r) {
-        return '<button class="chip' + (religion() === r[0] ? ' on' : '') + '" data-act="religion" data-v="' + r[0] + '">' + r[1] + '</button>';
-      }).join('') + '</span></div>' +
-      '<div class="row-btns"><button class="btn ghost" data-act="redo-setup">Redo setup &amp; rebuild my plan</button></div></div>' :
-      '<div class="card"><div class="row-btns" style="margin-top:0"><button class="btn" data-act="redo-setup">Run setup</button></div></div>';
+    // Name, body numbers, goals and religion live on the Profile tab; Settings only offers setup when there is none yet.
+    var profile = P && P.name ? '' : '<div class="card"><div class="row-btns" style="margin-top:0"><button class="btn" data-act="redo-setup">Run setup</button></div></div>';
     var groups = [['general', 'General'], ['health', 'Health'], ['focus', 'Focus'], ['work', 'Work']];
     if (window.LPMusic) groups.splice(groups.length - 1, 0, ['music', 'Music']);     // MyLifePlanner only (music.js)
     if (hasGoal('pray') && isMuslim()) groups.splice(1, 0, ['prayer', 'Prayer']);
@@ -1533,10 +1528,7 @@
         '<label class="setrow"><span><span class="st">Wake me for Fajr</span><br><span class="sd">Fajr still rings when “Quiet while I sleep” is on</span></span>' +
         '<span class="switch"><input type="checkbox" id="set-fajr"' + (st.fajrWake !== false ? ' checked' : '') + '><span></span></span></label>' +
         '<label class="setrow"><span class="st">City for prayer times</span><select data-set="city" style="width:150px">' + cityOpts + '</select></label>') + '</div></section>' + runHooks('settings', 'prayer');
-    else if (setGroup === 'health') body = '<section><h2>Weight and steps</h2><div class="card">' +
-      '<label class="setrow"><span class="st">Starting weight (kg)</span><input type="number" step="0.1" data-set="start" value="' + esc(st.start == null ? '' : st.start) + '"></label>' +
-      '<label class="setrow"><span class="st">Goal weight (kg)</span><input type="number" step="0.1" data-set="target" value="' + esc(st.target == null ? '' : st.target) + '"></label>' +
-      '<label class="setrow"><span class="st">Daily step goal</span><input type="number" step="500" min="1000" max="50000" inputmode="numeric" data-set="stepGoal" value="' + esc(st.stepGoal || 8000) + '"></label></div></section>' + runHooks('settings', 'health');
+    else if (setGroup === 'health') body = runHooks('settings', 'health');     // weight and step goals are on the Profile tab
     else if (setGroup === 'focus') body = '<section><h2>Social media</h2><div class="card">' +
       '<label class="setrow"><span class="st">Daily social media limit (min)</span><input type="number" step="5" min="0" data-set="limit" value="' + esc(st.limit) + '"></label>' +
       '<p class="muted small" style="margin-top:8px">Scrolling alerts are in the Focus tab.</p></div></section>' + runHooks('settings', 'focus');
@@ -2047,7 +2039,7 @@
     dayRec: dayRec, peekDay: peekDay, displayList: displayList, baseList: baseList, blocksForDate: blocksForDate, prayerBlocks: prayerBlocks, accountable: accountable,
     hasGoal: hasGoal, weightGoal: weightGoal, latestWeight: latestWeight, totals: totals, activeHabits: activeHabits, reviewOf: reviewOf, REASONS: REASONS,
     LN: LN, enableReminders: enableReminders, ensureChannels: ensureChannels, queueReschedule: queueReschedule, reschedule: reschedule, statTile: statTile, foodKcal: foodKcal,
-    acc: acc, ul: ul, dayIni: dayIni, religion: religion, isMuslim: isMuslim, dashTile: dashTile, reportTimeFor: reportTimeFor, armed: armed, isTyping: isTyping, tab: function () { return tab; }, sheetOpen: function () { return sheetOpen; },
+    acc: acc, ul: ul, dayIni: dayIni, religion: religion, isMuslim: isMuslim, goalNames: goalNames, dashTile: dashTile, reportTimeFor: reportTimeFor, armed: armed, isTyping: isTyping, tab: function () { return tab; }, sheetOpen: function () { return sheetOpen; },
     inSetup: function () { return !!OB; }, normalize: normalize, setState: function (s) { state = s; }, applyTheme: applyTheme, openReport: openReport,
     setSettingsGroup: function (g) { setGroup = g; }
   };

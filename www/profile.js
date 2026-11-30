@@ -19,7 +19,7 @@
   function renderProfile() {
     var p = P();
     if (!p) return '<div class="card"><p class="muted">Run setup first.</p><div class="row-btns"><button class="btn" data-act="redo-setup">Run setup</button></div></div>';
-    var a = about();
+    var a = about(), goals = L.goalNames ? L.goalNames() : [];
     var head = '<section class="pf-head">' + avatar('pf-avatar') +
       '<div class="pf-photo-btns"><label class="btn ghost sm filebtn">' + (a.photo ? 'Change photo' : 'Add photo') + '<input type="file" accept="image/*" id="pf-photo" hidden></label>' +
       (a.photo ? '<button class="btn ghost sm" data-act="pf-photo-del">Remove</button>' : '') + '</div>' +
@@ -33,6 +33,10 @@
       '<p class="muted small" style="margin-top:10px">Saved on this phone only. Nothing is sent anywhere.</p></div></section>';
     var body = '<section><h2>Body and goals</h2><div class="card">' +
       '<div class="pf-facts"><span><b>' + esc(p.age || '–') + '</b>years</span><span><b>' + esc(p.height || '–') + '</b>cm</span><span><b>' + esc(L.latestWeight ? (L.latestWeight() || p.weight || '–') : (p.weight || '–')) + '</b>kg</span></div>' +
+      (goals.length ? '<p class="small" style="margin-top:10px">Goals: ' + esc(goals.join(', ')) + '</p>' : '') +
+      '<div class="setrow"><span class="st">Religion</span><span class="chips">' + [['muslim', 'Muslim'], ['christian', 'Christian'], ['other', 'Other']].map(function (r) {
+        return '<button class="chip' + (L.religion() === r[0] ? ' on' : '') + '" data-act="religion" data-v="' + r[0] + '">' + r[1] + '</button>';
+      }).join('') + '</span></div>' +
       '<div class="row-btns"><button class="btn ghost" data-act="redo-setup">Redo setup &amp; rebuild my plan</button></div></div></section>';
     return head + L.runHooks('profileTop') + form + body;
   }

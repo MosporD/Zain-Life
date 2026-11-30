@@ -152,6 +152,7 @@
   function peekDay(k) { return state.days[k] || { done: {}, habits: {}, screen: null, urges: 0, note: '' }; }
   function religion() { return (state.profile && state.profile.religion) || 'other'; }
   function isMuslim() { return religion() === 'muslim'; }
+  function goalNames() { var P = state.profile; return P && P.goals ? P.goals.map(function (g) { return GOALS[g] ? GOALS[g].t : g; }) : []; }
   function hasGoal(g) { return !!(state.profile && state.profile.goals && state.profile.goals.indexOf(g) >= 0); }
   function weightGoal() { return hasGoal('weight') && state.profile.weightQ ? state.profile.weightQ : null; }
   function activeHabits() {
@@ -1484,15 +1485,9 @@
   var setGroup = 'general';
   function renderSettings() {
     var st = state.settings, native = !!LN(), P = state.profile;
-    var goals = P && P.goals ? P.goals.map(function (g) { return GOALS[g] ? GOALS[g].t : g; }).join(', ') : '';
     var cityOpts = Object.keys(PrayerTimes.CITIES).map(function (k) { return '<option value="' + k + '"' + (st.city === k ? ' selected' : '') + '>' + PrayerTimes.CITIES[k].name + '</option>'; }).join('');
-    var profile = P && P.name ? '<div class="card"><b style="font-size:1.05rem">' + esc(P.name) + '</b><p class="muted small" style="margin-top:2px">' +
-      esc(P.age + ' · ' + P.height + ' cm · ' + P.weight + ' kg at setup') + '</p>' + (goals ? '<p class="small" style="margin-top:6px">Goals: ' + esc(goals) + '</p>' : '') +
-      '<div class="setrow"><span class="st">Religion</span><span class="chips">' + [['muslim', 'Muslim'], ['christian', 'Christian'], ['other', 'Other']].map(function (r) {
-        return '<button class="chip' + (religion() === r[0] ? ' on' : '') + '" data-act="religion" data-v="' + r[0] + '">' + r[1] + '</button>';
-      }).join('') + '</span></div>' +
-      '<div class="row-btns"><button class="btn ghost" data-act="redo-setup">Redo setup &amp; rebuild my plan</button></div></div>' :
-      '<div class="card"><div class="row-btns" style="margin-top:0"><button class="btn" data-act="redo-setup">Run setup</button></div></div>';
+    // Name, body numbers, goals and religion live on the Profile tab; Settings only offers setup when there is none yet.
+    var profile = P && P.name ? '' : '<div class="card"><div class="row-btns" style="margin-top:0"><button class="btn" data-act="redo-setup">Run setup</button></div></div>';
     var groups = [['general', 'General'], ['health', 'Health'], ['focus', 'Focus'], ['work', 'Work']];
     if (window.LPMusic) groups.splice(groups.length - 1, 0, ['music', 'Music']);     // MyLifePlanner only (music.js)
     if (hasGoal('pray') && isMuslim()) groups.splice(1, 0, ['prayer', 'Prayer']);
@@ -2047,7 +2042,7 @@
     dayRec: dayRec, peekDay: peekDay, displayList: displayList, baseList: baseList, blocksForDate: blocksForDate, prayerBlocks: prayerBlocks, accountable: accountable,
     hasGoal: hasGoal, weightGoal: weightGoal, latestWeight: latestWeight, totals: totals, activeHabits: activeHabits, reviewOf: reviewOf, REASONS: REASONS,
     LN: LN, enableReminders: enableReminders, ensureChannels: ensureChannels, queueReschedule: queueReschedule, reschedule: reschedule, statTile: statTile, foodKcal: foodKcal,
-    acc: acc, ul: ul, dayIni: dayIni, religion: religion, isMuslim: isMuslim, dashTile: dashTile, reportTimeFor: reportTimeFor, armed: armed, isTyping: isTyping, tab: function () { return tab; }, sheetOpen: function () { return sheetOpen; },
+    acc: acc, ul: ul, dayIni: dayIni, religion: religion, isMuslim: isMuslim, goalNames: goalNames, dashTile: dashTile, reportTimeFor: reportTimeFor, armed: armed, isTyping: isTyping, tab: function () { return tab; }, sheetOpen: function () { return sheetOpen; },
     inSetup: function () { return !!OB; }, normalize: normalize, setState: function (s) { state = s; }, applyTheme: applyTheme, openReport: openReport,
     setSettingsGroup: function (g) { setGroup = g; }
   };

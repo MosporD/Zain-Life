@@ -1528,10 +1528,7 @@
         '<label class="setrow"><span><span class="st">Wake me for Fajr</span><br><span class="sd">Fajr still rings when “Quiet while I sleep” is on</span></span>' +
         '<span class="switch"><input type="checkbox" id="set-fajr"' + (st.fajrWake !== false ? ' checked' : '') + '><span></span></span></label>' +
         '<label class="setrow"><span class="st">City for prayer times</span><select data-set="city" style="width:150px">' + cityOpts + '</select></label>') + '</div></section>' + runHooks('settings', 'prayer');
-    else if (setGroup === 'health') body = '<section><h2>Weight and steps</h2><div class="card">' +
-      '<label class="setrow"><span class="st">Starting weight (kg)</span><input type="number" step="0.1" data-set="start" value="' + esc(st.start == null ? '' : st.start) + '"></label>' +
-      '<label class="setrow"><span class="st">Goal weight (kg)</span><input type="number" step="0.1" data-set="target" value="' + esc(st.target == null ? '' : st.target) + '"></label>' +
-      '<label class="setrow"><span class="st">Daily step goal</span><input type="number" step="500" min="1000" max="50000" inputmode="numeric" data-set="stepGoal" value="' + esc(st.stepGoal || 8000) + '"></label></div></section>' + runHooks('settings', 'health');
+    else if (setGroup === 'health') body = runHooks('settings', 'health');     // weight and step goals are on the Profile tab
     else if (setGroup === 'focus') body = '<section><h2>Social media</h2><div class="card">' +
       '<label class="setrow"><span class="st">Daily social media limit (min)</span><input type="number" step="5" min="0" data-set="limit" value="' + esc(st.limit) + '"></label>' +
       '<p class="muted small" style="margin-top:8px">Scrolling alerts are in the Focus tab.</p></div></section>' + runHooks('settings', 'focus');

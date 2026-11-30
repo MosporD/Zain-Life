@@ -46,3 +46,14 @@
   background: radial-gradient(60% 30% at 0% 72%, rgba(150, 210, 255, .30), transparent 70%),
     linear-gradient(180deg, #d0d6dd 0%, #c1c8cf 22%, #b7bec6 52%, #a9b1b9 80%, #a0a8b0 100%); }
 :root[data-theme="light"] .track, :root[data-theme="light"] .prog, :root[data-theme="light"] .ob-prog, :root[data-theme="light"] .job-bar { background: rgba(15, 104, 187, .12); }
+
+/* Logo: the full app icon (notebook + "My Life Planner") replaces the drawn mark on the welcome
+   animation and on the first setup screen. The launcher icon uses the notebook only. */
+#splash .sp-swirl, #splash .sp-name, .ob-hero svg { display: none; }
+#splash .sp-swirlwrap { width: 148px; height: 148px; background: url("icon.png") center / contain no-repeat;
+  filter: drop-shadow(0 14px 22px rgba(20, 90, 180, .35)); transform: scale(.86); opacity: 0;
+  animation: sp-pop .55s cubic-bezier(.2, .9, .3, 1.2) forwards, sp-beat .45s ease-in-out 1.45s 1; }
+.ob-hero::before { content: ""; width: 116px; height: 116px; background: url("icon.png") center / contain no-repeat;
+  filter: drop-shadow(0 10px 18px rgba(20, 90, 180, .3)); }
+@keyframes sp-pop { to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #splash .sp-swirlwrap { animation: none; opacity: 1; transform: none; } }

@@ -47,7 +47,7 @@
         cal.events = (res && res.events) || []; cal.loadedAt = Date.now(); cal.error = '';
         if (window.ZLWidget) ZLWidget.refresh();
       });
-    }).catch(function (e) { cal.error = (e && e.message) || 'error'; }).then(rerender);
+    }).catch(function (e) { cal.error = (e && e.message) || 'error'; }).then(function () { rerender(); if (L.onMeetings) L.onMeetings(); });
   }
   // All-day events come from Android as midnight UTC, so their date is read in UTC.
   function evDate(e) {
@@ -58,6 +58,12 @@
   function meetingsFor(k) {
     return (cal.events || []).filter(function (e) { return evDate(e) === k || (!e.allDay && e.begin < fromKey(k).getTime() && e.end > fromKey(k).getTime()); });
   }
+  // Timed meetings on a date, for the clash check in reschedule.js. Loads the calendar when allowed.
+  L.meetings = {
+    ready: function () { return !!(cal.granted && cal.events); },
+    load: function (force) { return loadCalendar(force); },
+    on: function (k) { return meetingsFor(k).filter(function (e) { return !e.allDay; }); }
+  };
   function meetingRow(e, k) {
     var now = Date.now(), live = !e.allDay && e.begin <= now && e.end > now;
     var when = e.allDay ? 'All day' : (dateKey(new Date(e.begin)) < k ? 'Until ' + fmt12(hm(e.end)) : fmt12(hm(e.begin)) + ' – ' + fmt12(hm(e.end)));

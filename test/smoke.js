@@ -23,13 +23,20 @@ const state = { profile, templates: P.buildTemplates(profile, 30).templates, set
   const SHIFTS = { on: true, pattern: 'DDNNOOOO', anchor: '2026-11-25', hours: { D: { s: 420, e: 1140 }, N: { s: 1140, e: 1860 } } };
   // The fourth starts Ramadan 20 days ago with shorter work hours (ramadan.js), so fasting days are drawn too.
   const d0 = new Date(Date.now() - 20 * 86400000), RAM = { start: d0.toISOString().slice(0, 10), len: 30, off: false, userSet: true, work: { s: 600, e: 900 } };
-  for (const run of ['en', 'ar', 'en+shifts', 'ar+ramadan']) {
+  for (const run of ['en', 'ar', 'en+shifts', 'ar+ramadan', 'en+meetings']) {
     const lang = run.slice(0, 2), extra = run.includes('shifts') ? { shifts: SHIFTS, profile: Object.assign({}, profile, { shiftWorker: true }) } : run.includes('ramadan') ? { life: { ramadan: RAM } } : {};
     const pg = await b.newPage();
     pg.on('pageerror', e => errs.push(lang + ' pageerror: ' + e.message));
     pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(lang + ' console.' + m.type() + ': ' + m.text()); });
     await pg.addInitScript(s => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('lifeplanner.v1', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(Object.assign({}, state, extra, { settings: Object.assign({}, state.settings, { lang }) })));
     await pg.goto(`http://127.0.0.1:${port}/`); await pg.waitForTimeout(3500);
+    // The fifth pass fakes three calendar meetings today and tomorrow, so the meeting-clash card (reschedule.js) is drawn and tapped.
+    if (run.includes('meetings')) await pg.evaluate(() => {
+      const at = (off, h, m) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + off); return d.getTime() + (h * 60 + m) * 60000; };
+      const ev = [[0, 12, 15, 13, 30, 'Lunch with team'], [0, 18, 0, 20, 30, 'Late review'], [1, 17, 0, 21, 0, 'Site visit']].map(x => ({ title: x[5], begin: at(x[0], x[1], x[2]), end: at(x[0], x[3], x[4]), allDay: false }));
+      LP.meetings = { ready: () => true, load: () => Promise.resolve(), on: k => ev.filter(e => LP.dateKey(new Date(e.begin)) === k) };
+      LP.render();
+    });
     const tabs = await pg.$$eval('#drawer [data-tab]', e => e.map(x => x.dataset.tab));
     let clicks = 0;
     for (const t of tabs) {

@@ -906,3 +906,10 @@ body.scrolled .topbar { box-shadow: var(--neu-out); }
    (2px ring + soft shadow) on the first chip and on top. Give the row room and pull it back. */
 .chips:not(.wrap) { padding: 5px 6px 8px; margin-left: -6px; margin-right: -6px; scroll-padding-inline: 6px; }
 .setgroups.chips { padding-top: 5px; }
+/* ---------------- Meeting clashes (reschedule.js) ---------------- */
+.rs-card { margin-top: 14px; text-align: start; border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+.rs-card .loglist { margin-top: 6px; }
+.rs-row { align-items: center; gap: 8px; }
+.rs-row .ln { display: grid; gap: 2px; }
+.rs-row .btn.sm { flex: 0 0 auto; white-space: nowrap; }
+.rs-fixed { margin: 8px 0 0; }

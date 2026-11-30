@@ -16,7 +16,8 @@
     "props": "keystore-personal.properties"
   },
   "features": {
-    "challenge": false
+    "challenge": false,
+    "music": true
   },
   "drop": [
     "challenge.js"

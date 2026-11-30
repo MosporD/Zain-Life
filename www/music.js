@@ -1,11 +1,11 @@
 /* Zain Life: your own playlists on your plan. In Settings › Music the person pastes a playlist link
    (YouTube Music, Spotify, Anghami or any other music app) for each kind of block. Those blocks then
    get a play button that opens the playlist in the music app installed on the phone. The app never
-   plays, streams or stores any music itself. */
+   plays, streams or stores any music itself. MyLifePlanner only: the Zain Life build drops this file. */
 (function () {
   'use strict';
   var L = window.LP;
-  if (!L) return;
+  if (!L || (window.BRAND && window.BRAND.features && window.BRAND.features.music === false)) return;
   var esc = L.esc, A = L.ACTIONS, H = L.HOOKS, toMin = L.toMin;
 
   var KINDS = [

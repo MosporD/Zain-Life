@@ -1489,7 +1489,8 @@
       }).join('') + '</span></div>' +
       '<div class="row-btns"><button class="btn ghost" data-act="redo-setup">Redo setup &amp; rebuild my plan</button></div></div>' :
       '<div class="card"><div class="row-btns" style="margin-top:0"><button class="btn" data-act="redo-setup">Run setup</button></div></div>';
-    var groups = [['general', 'General'], ['health', 'Health'], ['focus', 'Focus'], ['music', 'Music'], ['work', 'Work']];
+    var groups = [['general', 'General'], ['health', 'Health'], ['focus', 'Focus'], ['work', 'Work']];
+    if (window.LPMusic) groups.splice(groups.length - 1, 0, ['music', 'Music']);     // MyLifePlanner only (music.js)
     if (hasGoal('pray') && isMuslim()) groups.splice(1, 0, ['prayer', 'Prayer']);
     if (!groups.some(function (g) { return g[0] === setGroup; })) setGroup = 'general';
     var bar = '<div class="chips setgroups" role="tablist">' + groups.map(function (g) {

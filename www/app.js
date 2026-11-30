@@ -1494,6 +1494,7 @@
       '<div class="row-btns"><button class="btn ghost" data-act="redo-setup">Redo setup &amp; rebuild my plan</button></div></div>' :
       '<div class="card"><div class="row-btns" style="margin-top:0"><button class="btn" data-act="redo-setup">Run setup</button></div></div>';
     var groups = [['general', 'General'], ['health', 'Health'], ['focus', 'Focus'], ['work', 'Work']];
+    if (window.LPMusic) groups.splice(groups.length - 1, 0, ['music', 'Music']);     // MyLifePlanner only (music.js)
     if (hasGoal('pray') && isMuslim()) groups.splice(1, 0, ['prayer', 'Prayer']);
     if (!groups.some(function (g) { return g[0] === setGroup; })) setGroup = 'general';
     var bar = '<div class="chips setgroups" role="tablist">' + groups.map(function (g) {
@@ -2047,7 +2048,8 @@
     hasGoal: hasGoal, weightGoal: weightGoal, latestWeight: latestWeight, totals: totals, activeHabits: activeHabits, reviewOf: reviewOf, REASONS: REASONS,
     LN: LN, enableReminders: enableReminders, ensureChannels: ensureChannels, queueReschedule: queueReschedule, reschedule: reschedule, statTile: statTile, foodKcal: foodKcal,
     acc: acc, ul: ul, dayIni: dayIni, religion: religion, isMuslim: isMuslim, dashTile: dashTile, reportTimeFor: reportTimeFor, armed: armed, isTyping: isTyping, tab: function () { return tab; }, sheetOpen: function () { return sheetOpen; },
-    inSetup: function () { return !!OB; }, normalize: normalize, setState: function (s) { state = s; }, applyTheme: applyTheme, openReport: openReport
+    inSetup: function () { return !!OB; }, normalize: normalize, setState: function (s) { state = s; }, applyTheme: applyTheme, openReport: openReport,
+    setSettingsGroup: function (g) { setGroup = g; }
   };
 
   /* ---------------- boot (after life.js has registered its hooks) ---------------- */

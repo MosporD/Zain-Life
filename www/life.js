@@ -231,14 +231,19 @@
     L.openSheet('<h3>Focus session</h3><p class="flabel" style="margin-top:6px">How long?</p><div class="choice">' + LENGTHS.map(function (m) {
         return '<button type="button" class="chip' + (m === defaultMin() ? ' on' : '') + '" data-act="ft-start" data-v="' + m + '" data-title="' + esc(title || '') + '">' + m + ' min</button>';
       }).join('') + '</div>' +
-      '<p class="muted small" style="margin-top:10px">You’ll get a notification when it ends. The minutes go into your daily report and weekly review.</p>');
+      '<p class="muted small" style="margin-top:10px">You’ll get a notification when it ends. The minutes go into your daily report and weekly review.</p>' + music());
+  }
+  // Your focus playlist (Settings › Music), started before the session: a pinned screen blocks opening other apps.
+  function music() {
+    var b = window.LPMusic ? LPMusic.button('focus') : '';
+    return b ? '<div class="row-btns">' + b + '</div>' : '';
   }
   // While a session runs, the floating button opens this instead of starting a new one.
   function openLiveSheet() {
     var t = timer();
     L.openSheet('<h3>Focus session</h3><div class="ft-row" id="ft-live"><span class="ft-time ft-left">' + mmss(timerLeft(t)) + '</span>' +
       '<span class="ft-t"><b class="notr">' + esc(t.title) + '</b><span class="muted small">' + t.min + ' min · ' + guardLine() + '</span></span></div>' +
-      '<div class="row-btns"><button class="btn" data-act="ft-restart">Restart</button><button class="btn ghost" data-act="ft-stop">Turn off</button></div>' +
+      '<div class="row-btns"><button class="btn" data-act="ft-restart">Restart</button><button class="btn ghost" data-act="ft-stop">Turn off</button></div>' + (guard.pinned ? '' : music()) +
       '<p class="muted small" style="margin-top:10px">Restart runs the whole session again from now. Either way, the minutes you already focused are saved.</p>');
   }
   // Start the same session over from now, without unpinning or switching Do Not Disturb off in between.

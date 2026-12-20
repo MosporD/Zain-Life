@@ -27,6 +27,17 @@ const html = read(mine, 'index.html');
 assert.ok(html.includes('<title>' + P.name + '</title>'));
 assert.ok(html.includes('brand/personal/logo.svg') && html.includes('brand/personal/theme.css'));
 assert.ok(html.includes(P.mark), 'splash uses the personal mark');
+// New icon: the full icon (with its name) on the welcome animation and setup intro; the launcher
+// uses the notebook without text on its own background layer, plus a monochrome layer.
+assert.ok(fs.existsSync(path.join(mine, 'brand', 'personal', 'icon.png')), 'personal icon.png missing');
+assert.ok(/#splash \.sp-swirlwrap \{[^}]*url\("icon\.png"\)/.test(read(mine, 'brand/personal/theme.css')) && /\.ob-hero::before \{[^}]*url\("icon\.png"\)/.test(read(mine, 'brand/personal/theme.css')), 'icon not on splash/intro');
+const pres = path.join(__dirname, '..', 'brands', 'personal', 'android', 'res');
+for (const n of ['ic_launcher', 'ic_launcher_round']) {
+  const x = fs.readFileSync(path.join(pres, 'mipmap-anydpi-v26', n + '.xml'), 'utf8');
+  for (const r of ['@drawable/ic_app_bg', '@drawable/ic_app_mark', '@drawable/ic_app_mono']) assert.ok(x.includes(r), n + ' lacks ' + r);
+  for (const d of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) assert.ok(fs.existsSync(path.join(pres, 'mipmap-' + d, n + '.png')), n + ' ' + d);
+}
+for (const d of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) for (const f of ['ic_app_mark.png', 'ic_app_bg.png']) assert.ok(fs.existsSync(path.join(pres, 'drawable-' + d, f)), f + ' ' + d);
 assert.ok(!html.includes('challenge.js') && !fs.existsSync(path.join(mine, 'challenge.js')), 'challenge left in');
 assert.ok(!fs.existsSync(path.join(mine, 'brand', 'zain')), 'Zain logo shipped');
 assert.ok(read(mine, 'life.js').includes('Downloads/' + P.folder), 'backup folder renamed');

@@ -1,0 +1,70 @@
+# Builds both apps (Zain Life and MyLifePlanner) for the iOS Simulator on GitHub's Macs, then installs each
+# one on a simulated iPhone, opens it and takes a screenshot, so a broken iOS build or a blank screen shows up
+# here. The builds are UNSIGNED: they run in the Simulator only, not on a real iPhone. Installing on a phone
+# needs an Apple Developer account and signing, which come later.
+# Results: the "ios-test-build" pre-release on GitHub (or the run's "Artifacts" box): <App>-simulator.zip
+# (drag the unzipped .app onto a running Simulator on a Mac) and <App>-launch.png.
+name: iOS simulator builds
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-26
+    permissions:
+      contents: write   # to put the builds on the "ios-test-build" pre-release
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }   # Capacitor 8 needs Xcode 26 or newer
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: Build, install and open both brands
+        run: |
+          set -eo pipefail
+          mkdir -p out
+          # A simulated iPhone to open the apps on: the newest one this Mac has.
+          udid=$(xcrun simctl list devices available -j | node -e '
+            const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+            const ios = Object.keys(d).filter(k => /iOS/.test(k)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+            for (const k of ios) { const p = d[k].find(x => /^iPhone/.test(x.name)); if (p) { console.log(p.udid); break; } }')
+          echo "Simulator: $udid"
+          xcrun simctl boot "$udid" || true
+          for brand in zain personal; do
+            npx cap sync ios
+            node tools/brand.js ios "$brand"
+            name=$(node -p "require('./brands/$brand/brand.json').apk.replace(/\.apk$/, '')")
+            appid=$(node -p "require('./brands/$brand/brand.json').appId")
+            xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+              -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "build/$brand" CODE_SIGNING_ALLOWED=NO build | tail -n 40
+            app="build/$brand/Build/Products/Release-iphonesimulator/App.app"
+            (cd "$(dirname "$app")" && zip -qry "$GITHUB_WORKSPACE/out/$name-simulator.zip" App.app)
+            xcrun simctl install "$udid" "$app"
+            xcrun simctl launch "$udid" "$appid"
+            sleep 12
+            xcrun simctl io "$udid" screenshot "out/$name-launch.png"
+            xcrun simctl terminate "$udid" "$appid" || true
+          done
+          git checkout -- ios   # the brand step edits the tracked iOS files in place
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-simulator
+          path: out/*
+          retention-days: 14
+      - name: Put the builds on the ios-test-build pre-release
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-test-build --yes --cleanup-tag 2>/dev/null || true
+          gh release create ios-test-build out/* --prerelease --target "$GITHUB_SHA" \
+            --title "iOS simulator build ($(node -p "require('./package.json').version"), ${GITHUB_SHA::7})" \
+            --notes "Unsigned iOS Simulator builds from ${GITHUB_SHA}. They run in the Xcode Simulator on a Mac, not on an iPhone. The PNGs are each app right after it opened."

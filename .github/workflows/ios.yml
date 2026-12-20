@@ -72,6 +72,9 @@ jobs:
           retention-days: 14
       - name: Put the builds on the ios-test-build pre-release
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        # GitHub currently refuses release writes from pull-request runs in this repo (HTTP 403). A PR's builds
+        # are still in the run's Artifacts box, so a refused upload here doesn't fail the PR.
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

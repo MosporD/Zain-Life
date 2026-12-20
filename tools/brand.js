@@ -8,6 +8,8 @@
 //   node tools/brand.js web <id> <outDir>   write the brand's web app (www/ transformed) to outDir
 //   node tools/brand.js android <id>        after `npx cap sync android`: brand the copied web app,
 //                                           capacitor.config.json and the Android flavor folder
+//   node tools/brand.js ios <id>            after `npx cap sync ios`: brand the copied web app, its config,
+//                                           the app name, bundle id, version, icon and launch image
 //   node tools/brand.js check [id]          build each brand into a temp folder and check for leaks
 //
 // Brand-only lines in shared files: wrap them in
@@ -165,7 +167,7 @@ function leaks(id, roots) {
       if (path.basename(f) === 'brand.json') continue;          // lists the marks and forbidden words themselves
       const twin = fs.statSync(f).size && assets.get(sha(f));
       if (twin) found.push(`${path.relative(ROOT, f)}  is a copy of the ${twin}`);
-      if (!TEXT.test(f) && !/\.(java|kt|gradle|properties)$/i.test(f)) continue;
+      if (!TEXT.test(f) && !/\.(java|kt|gradle|properties|swift|plist|pbxproj|storyboard|xcconfig|strings)$/i.test(f)) continue;
       fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
         for (const { mk, re } of res) if (re.test(line)) found.push(`${path.relative(ROOT, f)}:${i + 1}  "${mk}"  ${line.trim().slice(0, 120)}`);
       });
@@ -231,6 +233,39 @@ function android(id) {
   console.log(`     ${b.name}: web app, config and android/app/src/${id} ready (${b.appId}).`);
 }
 
+// After `npx cap sync ios`: the Xcode project is shared by every brand, so this rewrites its brand
+// values in place (Info.plist name, bundle id and version in project.pbxproj, icon and launch image
+// from brands/<id>/ios). The files in git hold the source brand; `ios zain` puts them back.
+function ios(id) {
+  const b = load(id);
+  const app = path.join(ROOT, 'ios', 'App', 'App');
+  const pub = path.join(app, 'public');
+  buildWeb(id, pub);
+  const cfgFile = path.join(app, 'capacitor.config.json');
+  const cfg = JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
+  cfg.appId = b.appId; cfg.appName = b.name;
+  cfg.ios = Object.assign({}, cfg.ios, { backgroundColor: b.background });
+  fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, '\t') + '\n');
+  const x = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const plist = path.join(app, 'Info.plist');
+  fs.writeFileSync(plist, fs.readFileSync(plist, 'utf8')
+    .replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/, `$1${x(b.name)}$2`));
+  const version = require(path.join(ROOT, 'package.json')).version;
+  const pbx = path.join(ROOT, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj');
+  fs.writeFileSync(pbx, fs.readFileSync(pbx, 'utf8')
+    .replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, `PRODUCT_BUNDLE_IDENTIFIER = ${b.appId};`)
+    .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`));
+  const art = path.join(BRANDS, id, 'ios');
+  const assets = path.join(app, 'Assets.xcassets');
+  fs.copyFileSync(path.join(art, 'AppIcon-512@2x.png'), path.join(assets, 'AppIcon.appiconset', 'AppIcon-512@2x.png'));
+  for (const n of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) {
+    fs.copyFileSync(path.join(art, 'splash-2732x2732.png'), path.join(assets, 'Splash.imageset', n));
+  }
+  const found = leaks(id, [app, pbx]);
+  if (!report(id, found)) process.exit(1);
+  console.log(`     ${b.name}: web app, config, name, icon and bundle id ${b.appId} ready in ios/.`);
+}
+
 function check(only) {
   let ok = true;
   for (const id of only ? [only] : ids()) {
@@ -250,7 +285,8 @@ if (require.main === module) {
   try {
     if (cmd === 'web' && id && out) console.log(`${buildWeb(id, path.resolve(out))} files written to ${out}`);
     else if (cmd === 'android' && id) android(id);
+    else if (cmd === 'ios' && id) ios(id);
     else if (cmd === 'check') process.exit(check(id) ? 0 : 1);
-    else { console.log('Usage: node tools/brand.js web <id> <outDir> | android <id> | check [id]'); process.exit(2); }
+    else { console.log('Usage: node tools/brand.js web <id> <outDir> | android <id> | ios <id> | check [id]'); process.exit(2); }
   } catch (e) { console.error(e.message); process.exit(1); }
 }

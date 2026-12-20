@@ -1,0 +1,84 @@
+# Builds the iPhone apps (Zain Life and MyLifePlanner) on GitHub's macOS servers, without signing.
+# Each brand gives two files, published on the "ios-test-build" pre-release (and the run's "Artifacts" box):
+#   <App>-simulator.zip  the app for the iOS Simulator in Xcode (unzip, drag App.app onto a simulator)
+#   <App>-launch.png     a screenshot of the app a few seconds after it opened on a simulated iPhone,
+#                        so a crash or blank screen shows up without a Mac
+#   <App>-unsigned.ipa   the iPhone build with no signature; it only installs after it is signed with an
+#                        Apple ID or Apple Developer account (Sideloadly/AltStore, or Xcode on a Mac)
+# Signed builds for TestFlight/App Store need an Apple Developer account; this workflow has no keys yet.
+name: iOS test builds
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-26
+    permissions:
+      contents: write   # to put the builds on the "ios-test-build" pre-release
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }   # Capacitor 8 needs Xcode 26 or newer
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: Build both brands
+        run: |
+          set -eo pipefail
+          mkdir -p out
+          # A simulated iPhone to open the apps on: the newest one this Mac has.
+          udid=$(xcrun simctl list devices available -j | node -e '
+            const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+            const ios = Object.keys(d).filter(k => /iOS/.test(k)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+            for (const k of ios) { const p = d[k].find(x => /^iPhone/.test(x.name)); if (p) { console.log(p.udid); break; } }')
+          echo "Simulator: $udid"
+          xcrun simctl boot "$udid" || true
+          for brand in zain personal; do
+            npx cap sync ios
+            node tools/brand.js ios "$brand"
+            appid=$(node -p "require('./brands/$brand/brand.json').appId")
+            base=$(node -p "require('./brands/$brand/brand.json').apk.replace(/\.apk$/, '')")
+            common=(-project ios/App/App.xcodeproj -scheme App -configuration Release
+                    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+                    CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER")
+            # Simulator build
+            xcodebuild "${common[@]}" -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "build/$brand-sim" build | tail -n 40
+            sim="build/$brand-sim/Build/Products/Release-iphonesimulator/App.app"
+            (cd "$(dirname "$sim")" && zip -qry "$GITHUB_WORKSPACE/out/$base-simulator.zip" App.app)
+            xcrun simctl install "$udid" "$sim"
+            xcrun simctl launch "$udid" "$appid"
+            sleep 12
+            xcrun simctl io "$udid" screenshot "out/$base-launch.png"
+            xcrun simctl terminate "$udid" "$appid" || true
+            # iPhone build, unsigned, packed as an .ipa
+            xcodebuild "${common[@]}" -sdk iphoneos -destination 'generic/platform=iOS' \
+              -derivedDataPath "build/$brand-device" build | tail -n 40
+            rm -rf Payload && mkdir Payload
+            cp -R "build/$brand-device/Build/Products/Release-iphoneos/App.app" Payload/
+            zip -qry "out/$base-unsigned.ipa" Payload && rm -rf Payload
+          done
+          node tools/brand.js ios zain   # leave the Xcode project as it is in git
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-builds
+          path: out/*
+          retention-days: 14
+      - name: Put the builds on the ios-test-build pre-release
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        # GitHub currently refuses release writes from pull-request runs in this repo (HTTP 403). A PR's builds
+        # are still in the run's Artifacts box, so a refused upload here doesn't fail the PR.
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-test-build --yes --cleanup-tag 2>/dev/null || true
+          gh release create ios-test-build out/* --prerelease --target "$GITHUB_SHA" \
+            --title "iOS test build ($(node -p "require('./package.json').version"), ${GITHUB_SHA::7})" \
+            --notes "Unsigned iOS builds from ${GITHUB_SHA}. *-simulator.zip runs in the Xcode iOS Simulator. *-launch.png is each app right after it opened. *-unsigned.ipa must be signed (Apple ID or Developer account) before it installs on an iPhone."

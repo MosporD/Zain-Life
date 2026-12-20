@@ -956,6 +956,19 @@
     var n = NP(), name = 'ZainLife-backup-' + todayKey() + '.json', data = backupBlob();
     var done = function () { F().backup.last = todayKey(); L.save(); if (!quiet) { toast('Saved to Downloads/ZainLife'); L.render(); } };
     if (n) return n.saveBackup({ name: name, data: data }).then(done).catch(function (e) { if (!quiet) toast('Could not save the backup: ' + (e && e.message || 'error')); });
+    var C = window.Capacitor;
+    if (C && C.isNativePlatform && C.isNativePlatform()) {
+      // iPhone (no native backup yet): a download link does nothing in the app, so hand the file to the
+      // share sheet ("Save to Files"). Only mark the backup done when it was really handed over.
+      var file = typeof File === 'function' ? new File([data], name, { type: 'application/json' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        return navigator.share({ files: [file] }).then(function () {
+          F().backup.last = todayKey(); L.save(); if (!quiet) { toast('Backup file shared'); L.render(); }
+        }).catch(function () {});
+      }
+      if (!quiet) toast('Backup files do not work on this phone yet');
+      return Promise.resolve();
+    }
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();

@@ -591,6 +591,7 @@ window.AR_DICT = {
   'Turn off if scrolling feels slow on your phone': 'أوقفه إذا كان التمرير بطيئًا على هاتفك',
   '+1 L': '+1 لتر', '+0.5 L': '+0.5 لتر', '+0.25 L': '+0.25 لتر', '−1 L': '−1 لتر', '−0.5 L': '−0.5 لتر', '−0.25 L': '−0.25 لتر',
   'Works in the installed app.': 'يعمل في التطبيق المثبّت.',
+  'Backup file shared': 'تمت مشاركة ملف النسخة الاحتياطية', 'Backup files do not work on this phone yet': 'ملفات النسخ الاحتياطي لا تعمل على هذا الهاتف بعد',
   // @brand zain
   'Microsoft account': 'حساب مايكروسوفت', 'Sign in with Microsoft': 'تسجيل الدخول عبر مايكروسوفت', 'Signing in…': 'جارٍ تسجيل الدخول…',
   'Sign out': 'تسجيل الخروج', 'Tap again to sign out': 'اضغط مرة أخرى لتسجيل الخروج', 'Signed in': 'تم تسجيل الدخول', 'Signed out': 'تم تسجيل الخروج',
